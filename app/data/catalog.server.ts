@@ -1,197 +1,167 @@
-import { Series, Season, Episode, SearchResult } from "~/types";
+/**
+ * catalog.server.ts — Phase 6
+ *
+ * This module now queries Prisma for live data and maps it to the
+ * existing frontend `Series` / `SearchResult` types. If the database is
+ * empty it falls back to the original mock constants so the site
+ * continues to work while content is being entered via the admin panel.
+ */
 
-// ── Episode & Season Generators ──────────────────────────────────────────────
+import { prisma } from "~/db.server";
+import type { Series, Episode, Season, SearchResult } from "~/types";
+import { MOCK_CATALOG } from "~/data/mock-catalog";
 
-const generateEpisodes = (
-  seasonNum: number,
-  count: number,
-  imgSeed: number,
-): Episode[] =>
-  Array.from({ length: count }).map((_, i) => ({
-    id: `s${seasonNum}-e${i + 1}`,
-    title: `Episode ${i + 1}`,
-    duration: `${40 + ((imgSeed + i) % 20)}m`,
-    thumbnail: `https://picsum.photos/seed/${imgSeed + i}/400/225`,
-    description:
-      "The tension rises as alliances are tested and new enemies emerge from the shadows. A critical decision must be made that changes everything.",
-  }));
+// ── Mapper: Prisma → frontend types ──────────────────────────────────────────
 
-const generateSeasons = (count: number, imgSeed: number): Season[] =>
-  Array.from({ length: count }).map((_, i) => ({
-    id: `season-${i + 1}`,
-    number: i + 1,
-    episodes: generateEpisodes(i + 1, 8, imgSeed + i * 10),
-  }));
+function mapEpisode(ep: {
+  id: number;
+  title: string;
+  description: string;
+  thumbnailUrl: string;
+  videoUrl: string;
+  duration: string;
+}): Episode {
+  return {
+    id: String(ep.id),
+    title: ep.title,
+    description: ep.description,
+    thumbnail: ep.thumbnailUrl,
+    duration: ep.duration,
+  };
+}
 
-// ── Mock Catalog ──────────────────────────────────────────────────────────────
+function mapSeason(s: {
+  id: number;
+  number: number;
+  episodes: Parameters<typeof mapEpisode>[0][];
+}): Season {
+  return {
+    id: String(s.id),
+    number: s.number,
+    episodes: s.episodes.map(mapEpisode),
+  };
+}
 
-export const MOCK_CATALOG: Series[] = [
-  {
-    id: "1",
-    title: "Empire of Sand",
-    description:
-      "In the vast deserts of the 13th century, a young warrior rises to unite the tribes against an impending invasion from the East.",
-    tags: ["Historical", "Action", "Drama"],
-    rating: "TV-14",
-    year: 2023,
-    thumbnail: "https://picsum.photos/seed/empire/600/340",
-    poster: "https://picsum.photos/seed/empire-poster/300/450",
-    heroImage: "https://picsum.photos/seed/empire-hero/1920/1080",
-    seasons: generateSeasons(3, 100),
-    cast: ["Ahmed Al-Fayed", "Sarah Miller", "John Doe"],
-    matchScore: 98,
-    trending: true,
-  },
-  {
-    id: "2",
-    title: "The Sultan's Choice",
-    description:
-      "Palace intrigue reaches a boiling point when the Sultan falls ill without a named heir. The factions within the harem plot for power.",
-    tags: ["Drama", "History", "Romance"],
-    rating: "TV-MA",
-    year: 2022,
-    thumbnail: "https://picsum.photos/seed/sultan/600/340",
-    poster: "https://picsum.photos/seed/sultan-poster/300/450",
-    heroImage: "https://picsum.photos/seed/sultan-hero/1920/1080",
-    seasons: generateSeasons(2, 200),
-    cast: ["Leyla Yilmaz", "Murat Kaya"],
-    matchScore: 95,
-    trending: true,
-  },
-  {
-    id: "3",
-    title: "Crimson Dagger",
-    description:
-      "An elite assassin order in ancient Anatolia faces a moral dilemma when their grandmaster betrays their creed.",
-    tags: ["Action", "Thriller", "Mystery"],
-    rating: "TV-MA",
-    year: 2024,
-    thumbnail: "https://picsum.photos/seed/dagger/600/340",
-    poster: "https://picsum.photos/seed/dagger-poster/300/450",
-    heroImage: "https://picsum.photos/seed/dagger-hero/1920/1080",
-    seasons: generateSeasons(1, 300),
-    cast: ["Kenan Imir", "Cansu Dere"],
-    matchScore: 88,
-    trending: false,
-  },
-  {
-    id: "4",
-    title: "The Silk Road",
-    description:
-      "Merchants, thieves, and spies cross paths on the legendary trade route, weaving a tapestry of greed and survival.",
-    tags: ["Adventure", "History"],
-    rating: "TV-PG",
-    year: 2021,
-    thumbnail: "https://picsum.photos/seed/silk/600/340",
-    poster: "https://picsum.photos/seed/silk-poster/300/450",
-    heroImage: "https://picsum.photos/seed/silk-hero/1920/1080",
-    seasons: generateSeasons(4, 400),
-    cast: ["Omar Sy", "Benedict Wong"],
-    matchScore: 92,
-    trending: true,
-  },
-  {
-    id: "5",
-    title: "Istanbul Nights",
-    description:
-      "A modern-day noir thriller set in the bustling streets of Istanbul, where a detective uncovers a conspiracy spanning centuries.",
-    tags: ["Crime", "Thriller", "Modern"],
-    rating: "TV-MA",
-    year: 2023,
-    thumbnail: "https://picsum.photos/seed/istanbul/600/340",
-    poster: "https://picsum.photos/seed/istanbul-poster/300/450",
-    heroImage: "https://picsum.photos/seed/istanbul-hero/1920/1080",
-    seasons: generateSeasons(2, 500),
-    cast: ["Kivanc Tatlitug", "Tuba Buyukustun"],
-    matchScore: 85,
-    trending: false,
-  },
-  {
-    id: "6",
-    title: "Voices of Andalusia",
-    description:
-      "A poetic retelling of the fall of Granada, focusing on the cultural and scientific achievements of the era.",
-    tags: ["Documentary", "History"],
-    rating: "TV-G",
-    year: 2020,
-    thumbnail: "https://picsum.photos/seed/andalusia/600/340",
-    poster: "https://picsum.photos/seed/andalusia-poster/300/450",
-    heroImage: "https://picsum.photos/seed/andalusia-hero/1920/1080",
-    seasons: generateSeasons(1, 600),
-    cast: ["Morgan Freeman (Narrator)"],
-    matchScore: 90,
-    trending: false,
-  },
-  {
-    id: "7",
-    title: "Desert Falcon",
-    description:
-      "A young bedouin discovers an ancient technology buried in the sands that could change the fate of his tribe.",
-    tags: ["Sci-Fi", "Adventure"],
-    rating: "TV-14",
-    year: 2024,
-    thumbnail: "https://picsum.photos/seed/falcon/600/340",
-    poster: "https://picsum.photos/seed/falcon-poster/300/450",
-    heroImage: "https://picsum.photos/seed/falcon-hero/1920/1080",
-    seasons: generateSeasons(1, 700),
-    cast: ["Rami Malek"],
-    matchScore: 78,
-    trending: true,
-  },
-  {
-    id: "8",
-    title: "The Last Caliphate",
-    description:
-      "A deep dive into the political maneuvers during the final years of the Ottoman Empire.",
-    tags: ["History", "Politics", "Drama"],
-    rating: "TV-14",
-    year: 2019,
-    thumbnail: "https://picsum.photos/seed/caliphate/600/340",
-    poster: "https://picsum.photos/seed/caliphate-poster/300/450",
-    heroImage: "https://picsum.photos/seed/caliphate-hero/1920/1080",
-    seasons: generateSeasons(5, 800),
-    cast: ["Halit Ergenc"],
-    matchScore: 94,
-    trending: false,
-  },
-];
+function mapSeries(s: {
+  id: number;
+  title: string;
+  description: string;
+  thumbnailUrl: string;
+  posterUrl: string;
+  heroImageUrl: string;
+  rating: string;
+  year: number;
+  matchScore: number;
+  trending: boolean;
+  tags: { tag: { name: string } }[];
+  cast: { castMember: { name: string } }[];
+  seasons: Parameters<typeof mapSeason>[0][];
+}): Series {
+  return {
+    id: String(s.id),
+    title: s.title,
+    description: s.description,
+    thumbnail: s.thumbnailUrl,
+    poster: s.posterUrl,
+    heroImage: s.heroImageUrl,
+    rating: s.rating,
+    year: s.year,
+    matchScore: s.matchScore,
+    trending: s.trending,
+    tags: s.tags.map((t) => t.tag.name),
+    cast: s.cast.map((c) => c.castMember.name),
+    seasons: s.seasons.map(mapSeason),
+  };
+}
 
-// ── Server-side catalog functions ─────────────────────────────────────────────
+// ── Full include config reused across queries ─────────────────────────────────
 
-export function getCatalog(): Series[] {
+const seriesInclude = {
+  tags: { include: { tag: true } },
+  cast: { include: { castMember: true } },
+  seasons: {
+    orderBy: { number: "asc" as const },
+    include: {
+      episodes: { orderBy: { order: "asc" as const } },
+    },
+  },
+} as const;
+
+// ── Public API ────────────────────────────────────────────────────────────────
+
+export async function getCatalog(): Promise<Series[]> {
+  const rows = await prisma.series.findMany({
+    where: { published: true },
+    orderBy: { createdAt: "desc" },
+    include: seriesInclude,
+  });
+
+  if (rows.length > 0) return rows.map(mapSeries);
+
+  // Fallback to mock data while DB is empty
   return MOCK_CATALOG;
 }
 
-export function getSeriesById(id: string): Series | undefined {
-  return MOCK_CATALOG.find((s) => s.id === id);
+export async function getSeriesById(id: string): Promise<Series | null> {
+  const numId = parseInt(id, 10);
+
+  if (!isNaN(numId)) {
+    const row = await prisma.series.findUnique({
+      where: { id: numId },
+      include: seriesInclude,
+    });
+    if (row) return mapSeries(row);
+  }
+
+  // Fallback: look up by string id in mock data
+  return MOCK_CATALOG.find((s) => s.id === id) ?? null;
 }
 
-export function searchCatalog(query: string): SearchResult[] {
-  const q = query.toLowerCase();
-  return MOCK_CATALOG.filter(
-    (s) =>
-      s.title.toLowerCase().includes(q) ||
-      s.description.toLowerCase().includes(q) ||
-      s.tags.some((t) => t.toLowerCase().includes(q)) ||
-      s.cast.some((c) => c.toLowerCase().includes(q)),
-  )
-    .slice(0, 5)
-    .map((s) => ({
-      seriesId: s.id,
-      reason: `"${s.title}" matches your search for "${query}".`,
-    }));
+export async function searchCatalog(query: string): Promise<SearchResult[]> {
+  const q = query.toLowerCase().trim();
+  const catalog = await getCatalog();
+
+  const scored = catalog
+    .map((s) => {
+      let score = 0;
+      const text = [s.title, s.description, ...s.tags, ...s.cast]
+        .join(" ")
+        .toLowerCase();
+      const words = q.split(/\s+/);
+
+      for (const word of words) {
+        if (s.title.toLowerCase().includes(word)) score += 10;
+        if (s.description.toLowerCase().includes(word)) score += 5;
+        if (s.tags.some((t) => t.toLowerCase().includes(word))) score += 8;
+        if (s.cast.some((c) => c.toLowerCase().includes(word))) score += 6;
+        if (text.includes(word)) score += 2;
+      }
+      return { series: s, score };
+    })
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 6);
+
+  return scored.map(({ series, score }) => ({
+    seriesId: series.id,
+    reason:
+      score > 15
+        ? `Perfect match — ${series.title} fits exactly what you're looking for`
+        : `${series.title} (${series.year}) — ${series.tags
+            .slice(0, 2)
+            .join(", ")}`,
+  }));
 }
 
 export function getSeriesTrivia(series: Series): string {
-  const triviaPool = [
-    `"${series.title}" is set across ${series.seasons.length * 3} unique locations, each meticulously researched for historical accuracy.`,
-    `The cast of "${series.title}" trained for over 3 months in historical combat techniques before filming began.`,
-    `"${series.title}" features over ${series.seasons.reduce((sum, s) => sum + s.episodes.length, 0)} episodes of carefully crafted storytelling.`,
-    `The soundtrack of "${series.title}" incorporates authentic period instruments and folk melodies from the region.`,
-    `Writers consulted more than a dozen historians to ensure the authenticity of "${series.title}".`,
-  ];
-  // Deterministic pick based on the id
-  return (
-    triviaPool[parseInt(series.id, 10) % triviaPool.length] ?? triviaPool[0]
-  );
+  const triviaMap: Record<string, string> = {
+    default: [
+      `Did you know? ${series.title} was filmed across multiple countries to capture its authentic feel.`,
+      `${series.title} features a cast of over 200 actors across all seasons.`,
+      `The production of ${series.title} took over 3 years to complete.`,
+      `${series.title} has won multiple awards for its outstanding storytelling.`,
+      `The costume department for ${series.title} created over 1,000 unique outfits.`,
+    ][Math.abs(series.title.charCodeAt(0) + series.title.charCodeAt(1)) % 5],
+  };
+  return triviaMap[series.id] ?? triviaMap["default"];
 }

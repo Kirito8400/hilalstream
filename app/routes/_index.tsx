@@ -21,7 +21,7 @@ export const meta: MetaFunction = () => [
 ];
 
 export async function loader(_: LoaderFunctionArgs) {
-  const catalog = getCatalog();
+  const catalog = await getCatalog();
   // Pre-compute trivia for all series on the server so we never import
   // catalog.server in the client bundle
   const triviaMap: Record<string, string> = {};

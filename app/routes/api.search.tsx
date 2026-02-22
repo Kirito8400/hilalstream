@@ -10,6 +10,6 @@ export async function action({ request }: ActionFunctionArgs) {
     return json([], { status: 200 });
   }
 
-  const results = searchCatalog(query);
+  const results = await searchCatalog(query);
   return json(results);
 }

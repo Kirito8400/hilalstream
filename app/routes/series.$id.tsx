@@ -24,11 +24,11 @@ export async function loader({ params }: LoaderFunctionArgs) {
   const id = params.id;
   if (!id) throw new Response("Not Found", { status: 404 });
 
-  const series = getSeriesById(id);
+  const series = await getSeriesById(id);
   if (!series) throw new Response("Series not found", { status: 404 });
 
   const trivia = getSeriesTrivia(series);
-  const catalog = getCatalog();
+  const catalog = await getCatalog();
 
   return json({ series, trivia, catalog });
 }

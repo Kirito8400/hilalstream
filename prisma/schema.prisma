@@ -1,0 +1,165 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tags
+// ─────────────────────────────────────────────────────────────────────────────
+model Tag {
+  id      Int      @id @default(autoincrement())
+  name    String   @unique
+  movies  MovieTag[]
+  series  SeriesTag[]
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Cast Members
+// ─────────────────────────────────────────────────────────────────────────────
+model CastMember {
+  id      Int          @id @default(autoincrement())
+  name    String       @unique
+  movies  MovieCast[]
+  series  SeriesCast[]
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Movies (standalone)
+// ─────────────────────────────────────────────────────────────────────────────
+model Movie {
+  id           Int      @id @default(autoincrement())
+  title        String
+  description  String
+  thumbnailUrl String   @default("")
+  posterUrl    String   @default("")
+  heroImageUrl String   @default("")
+  videoUrl     String   @default("")
+  rating       String   @default("TV-PG")
+  year         Int      @default(2024)
+  duration     String   @default("2h")
+  matchScore   Int      @default(80)
+  trending     Boolean  @default(false)
+  published    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  tags         MovieTag[]
+  cast         MovieCast[]
+  playlistItems PlaylistItem[]
+}
+
+model MovieTag {
+  movieId Int
+  tagId   Int
+  movie   Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  tag     Tag   @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  @@id([movieId, tagId])
+}
+
+model MovieCast {
+  movieId      Int
+  castMemberId Int
+  movie        Movie      @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  castMember   CastMember @relation(fields: [castMemberId], references: [id], onDelete: Cascade)
+  @@id([movieId, castMemberId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Series → Seasons → Episodes
+// ─────────────────────────────────────────────────────────────────────────────
+model Series {
+  id           Int      @id @default(autoincrement())
+  title        String
+  description  String
+  thumbnailUrl String   @default("")
+  posterUrl    String   @default("")
+  heroImageUrl String   @default("")
+  rating       String   @default("TV-PG")
+  year         Int      @default(2024)
+  matchScore   Int      @default(80)
+  trending     Boolean  @default(false)
+  published    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  seasons      Season[]
+  tags         SeriesTag[]
+  cast         SeriesCast[]
+}
+
+model SeriesTag {
+  seriesId Int
+  tagId    Int
+  series   Series @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  tag      Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  @@id([seriesId, tagId])
+}
+
+model SeriesCast {
+  seriesId     Int
+  castMemberId Int
+  series       Series     @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  castMember   CastMember @relation(fields: [castMemberId], references: [id], onDelete: Cascade)
+  @@id([seriesId, castMemberId])
+}
+
+model Season {
+  id       Int       @id @default(autoincrement())
+  number   Int
+  title    String    @default("")
+  seriesId Int
+  series   Series    @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  episodes Episode[]
+  @@unique([seriesId, number])
+}
+
+model Episode {
+  id           Int      @id @default(autoincrement())
+  title        String
+  description  String   @default("")
+  thumbnailUrl String   @default("")
+  videoUrl     String   @default("")
+  duration     String   @default("45m")
+  order        Int      @default(0)
+  seasonId     Int
+  season       Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  playlistItems PlaylistItem[]
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Playlists
+// ─────────────────────────────────────────────────────────────────────────────
+model Playlist {
+  id          Int            @id @default(autoincrement())
+  name        String
+  description String         @default("")
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  items       PlaylistItem[]
+}
+
+model PlaylistItem {
+  id         Int      @id @default(autoincrement())
+  order      Int      @default(0)
+  playlistId Int
+  movieId    Int?
+  episodeId  Int?
+  playlist   Playlist  @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  movie      Movie?    @relation(fields: [movieId], references: [id], onDelete: SetNull)
+  episode    Episode?  @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Admin User (for auth)
+// ─────────────────────────────────────────────────────────────────────────────
+model AdminUser {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
