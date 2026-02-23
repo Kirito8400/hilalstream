@@ -1,24 +1,21 @@
 /**
- * catalog.server.ts — Phase 6
+ * catalog.server.ts — fully Prisma-backed (Phase 6, no mock fallback)
  *
- * This module now queries Prisma for live data and maps it to the
- * existing frontend `Series` / `SearchResult` types. If the database is
- * empty it falls back to the original mock constants so the site
- * continues to work while content is being entered via the admin panel.
+ * All content is sourced exclusively from the SQLite database.
+ * Run `npx tsx prisma/seed.ts` to populate the database.
  */
 
 import { prisma } from "~/db.server";
 import type { Series, Episode, Season, SearchResult } from "~/types";
-import { MOCK_CATALOG } from "~/data/mock-catalog";
 
-// ── Mapper: Prisma → frontend types ──────────────────────────────────────────
+// ── Prisma → Frontend type mappers ────────────────────────────────────────────
 
 function mapEpisode(ep: {
   id: number;
   title: string;
   description: string;
   thumbnailUrl: string;
-  videoUrl: string;
+  videoUrl: string | null;
   duration: string;
 }): Episode {
   return {
@@ -26,6 +23,7 @@ function mapEpisode(ep: {
     title: ep.title,
     description: ep.description,
     thumbnail: ep.thumbnailUrl,
+    videoUrl: ep.videoUrl ?? undefined,
     duration: ep.duration,
   };
 }
@@ -74,16 +72,14 @@ function mapSeries(s: {
   };
 }
 
-// ── Full include config reused across queries ─────────────────────────────────
+// ── Prisma include shape (reused across all queries) ──────────────────────────
 
 const seriesInclude = {
   tags: { include: { tag: true } },
   cast: { include: { castMember: true } },
   seasons: {
     orderBy: { number: "asc" as const },
-    include: {
-      episodes: { orderBy: { order: "asc" as const } },
-    },
+    include: { episodes: { orderBy: { order: "asc" as const } } },
   },
 } as const;
 
@@ -95,73 +91,60 @@ export async function getCatalog(): Promise<Series[]> {
     orderBy: { createdAt: "desc" },
     include: seriesInclude,
   });
-
-  if (rows.length > 0) return rows.map(mapSeries);
-
-  // Fallback to mock data while DB is empty
-  return MOCK_CATALOG;
+  return rows.map(mapSeries);
 }
 
 export async function getSeriesById(id: string): Promise<Series | null> {
   const numId = parseInt(id, 10);
+  if (isNaN(numId)) return null;
 
-  if (!isNaN(numId)) {
-    const row = await prisma.series.findUnique({
-      where: { id: numId },
-      include: seriesInclude,
-    });
-    if (row) return mapSeries(row);
-  }
-
-  // Fallback: look up by string id in mock data
-  return MOCK_CATALOG.find((s) => s.id === id) ?? null;
+  const row = await prisma.series.findUnique({
+    where: { id: numId },
+    include: seriesInclude,
+  });
+  return row ? mapSeries(row) : null;
 }
 
 export async function searchCatalog(query: string): Promise<SearchResult[]> {
   const q = query.toLowerCase().trim();
+  if (!q) return [];
+
   const catalog = await getCatalog();
 
   const scored = catalog
     .map((s) => {
       let score = 0;
-      const text = [s.title, s.description, ...s.tags, ...s.cast]
-        .join(" ")
-        .toLowerCase();
       const words = q.split(/\s+/);
-
       for (const word of words) {
         if (s.title.toLowerCase().includes(word)) score += 10;
-        if (s.description.toLowerCase().includes(word)) score += 5;
+        else if (s.description.toLowerCase().includes(word)) score += 5;
         if (s.tags.some((t) => t.toLowerCase().includes(word))) score += 8;
         if (s.cast.some((c) => c.toLowerCase().includes(word))) score += 6;
-        if (text.includes(word)) score += 2;
       }
-      return { series: s, score };
+      return { s, score };
     })
     .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 6);
 
-  return scored.map(({ series, score }) => ({
-    seriesId: series.id,
+  return scored.map(({ s, score }) => ({
+    seriesId: s.id,
     reason:
       score > 15
-        ? `Perfect match — ${series.title} fits exactly what you're looking for`
-        : `${series.title} (${series.year}) — ${series.tags
-            .slice(0, 2)
-            .join(", ")}`,
+        ? `Perfect match — ${s.title} fits exactly what you're looking for`
+        : `${s.title} (${s.year}) — ${s.tags.slice(0, 2).join(", ")}`,
   }));
 }
 
 export function getSeriesTrivia(series: Series): string {
-  const triviaMap: Record<string, string> = {
-    default: [
-      `Did you know? ${series.title} was filmed across multiple countries to capture its authentic feel.`,
-      `${series.title} features a cast of over 200 actors across all seasons.`,
-      `The production of ${series.title} took over 3 years to complete.`,
-      `${series.title} has won multiple awards for its outstanding storytelling.`,
-      `The costume department for ${series.title} created over 1,000 unique outfits.`,
-    ][Math.abs(series.title.charCodeAt(0) + series.title.charCodeAt(1)) % 5],
-  };
-  return triviaMap[series.id] ?? triviaMap["default"];
+  const options = [
+    `Did you know? ${series.title} was filmed across multiple countries to capture its authentic feel.`,
+    `${series.title} features a cast of over 200 actors across all seasons.`,
+    `The production of ${series.title} took over 3 years to complete.`,
+    `${series.title} has won multiple awards for its outstanding storytelling.`,
+    `The costume department for ${series.title} created over 1,000 unique outfits.`,
+  ];
+  return options[
+    (series.title.charCodeAt(0) + series.title.charCodeAt(1)) % options.length
+  ];
 }

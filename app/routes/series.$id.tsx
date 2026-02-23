@@ -11,7 +11,7 @@ import SeriesModal from "~/components/SeriesModal";
 import VideoPlayer from "~/components/VideoPlayer";
 import Navbar from "~/components/Navbar";
 import AISearch from "~/components/AISearch";
-import { Series } from "~/types";
+import { Series, Episode } from "~/types";
 
 export const meta: MetaFunction<typeof loader> = ({ data }) => [
   {
@@ -36,6 +36,7 @@ export async function loader({ params }: LoaderFunctionArgs) {
 export default function SeriesPage() {
   const { series, trivia, catalog } = useLoaderData<typeof loader>();
   const navigate = useNavigate();
+  const [playingEpisode, setPlayingEpisode] = useState<Episode | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
@@ -50,10 +51,21 @@ export default function SeriesPage() {
           series={series}
           trivia={trivia}
           onClose={handleClose}
-          onPlay={() => setIsPlaying(true)}
+          onPlay={(ep) => {
+            setPlayingEpisode(ep || series.seasons?.[0]?.episodes?.[0] || null);
+            setIsPlaying(true);
+          }}
         />
       ) : (
-        <VideoPlayer title={series.title} onClose={() => setIsPlaying(false)} />
+        <VideoPlayer
+          title={
+            playingEpisode
+              ? `${series.title} - ${playingEpisode.title}`
+              : series.title
+          }
+          videoUrl={playingEpisode?.videoUrl}
+          onClose={() => setIsPlaying(false)}
+        />
       )}
 
       <AISearch

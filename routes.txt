@@ -1,0 +1,29 @@
+<Routes>
+  <Route file="root.tsx">
+    <Route path="admin/login" file="routes/admin_.login.tsx" />
+    <Route path="api/search" file="routes/api.search.tsx" />
+    <Route path="series/:id" file="routes/series.$id.tsx" />
+    <Route index file="routes/_index.tsx" />
+    <Route path="admin" file="routes/admin.tsx">
+      <Route path="series/:id/seasons" file="routes/admin.series.$id.seasons.tsx">
+        <Route path=":seasonId/episodes" file="routes/admin.series.$id.seasons.$seasonId.episodes.tsx" />
+      </Route>
+      <Route path="movies/:id/delete" file="routes/admin.movies.$id.delete.tsx" />
+      <Route path="series/:id/delete" file="routes/admin.series.$id.delete.tsx" />
+      <Route path="movies/:id/edit" file="routes/admin.movies.$id.edit.tsx" />
+      <Route path="series/:id/edit" file="routes/admin.series.$id.edit.tsx" />
+      <Route path="movies" index file="routes/admin.movies._index.tsx" />
+      <Route path="series" index file="routes/admin.series._index.tsx" />
+      <Route path="movies/new" file="routes/admin.movies.new.tsx" />
+      <Route path="series/new" file="routes/admin.series.new.tsx" />
+      <Route path="playlists" file="routes/admin.playlists.tsx">
+        <Route index file="routes/admin.playlists._index.tsx" />
+        <Route path=":id" file="routes/admin.playlists.$id.tsx">
+          <Route path="delete" file="routes/admin.playlists.$id.delete.tsx" />
+        </Route>
+        <Route path="new" file="routes/admin.playlists.new.tsx" />
+      </Route>
+      <Route index file="routes/admin._index.tsx" />
+    </Route>
+  </Route>
+</Routes>

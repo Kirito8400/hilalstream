@@ -5,7 +5,7 @@ import { X, Play, Plus, ThumbsUp, Sparkles } from "lucide-react";
 interface SeriesModalProps {
   series: Series;
   onClose: () => void;
-  onPlay: () => void;
+  onPlay: (episode?: import("~/types").Episode) => void;
   trivia?: string;
 }
 
@@ -63,7 +63,7 @@ export default function SeriesModal({
 
             <div className="flex items-center gap-4 mb-6">
               <button
-                onClick={onPlay}
+                onClick={() => onPlay(currentSeason?.episodes?.[0])}
                 className="bg-amber-500 text-black px-8 py-2 rounded font-bold hover:bg-amber-600 hover:text-white transition flex items-center gap-2"
               >
                 <Play size={20} fill="currentColor" /> Play
@@ -147,7 +147,7 @@ export default function SeriesModal({
                     <div
                       key={ep.id}
                       className="group flex gap-4 p-4 rounded-lg hover:bg-slate-800/50 transition cursor-pointer border-b border-slate-800 last:border-0"
-                      onClick={onPlay}
+                      onClick={() => onPlay(ep)}
                     >
                       <div className="text-xl text-gray-500 font-bold w-6 flex-shrink-0 flex items-center justify-center">
                         {idx + 1}

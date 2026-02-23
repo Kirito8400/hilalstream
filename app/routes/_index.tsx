@@ -3,7 +3,7 @@ import { json } from "@remix-run/node";
 import type { LoaderFunctionArgs, MetaFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { getCatalog, getSeriesTrivia } from "~/data/catalog.server";
-import { Series } from "~/types";
+import { Series, Episode } from "~/types";
 import Navbar from "~/components/Navbar";
 import Hero from "~/components/Hero";
 import ContentRow from "~/components/ContentRow";
@@ -35,6 +35,7 @@ export default function Index() {
   const { catalog, triviaMap } = useLoaderData<typeof loader>();
 
   const [selectedSeries, setSelectedSeries] = useState<Series | null>(null);
+  const [playingEpisode, setPlayingEpisode] = useState<Episode | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
@@ -53,6 +54,33 @@ export default function Index() {
 
   const closeVideo = () => setIsPlaying(false);
 
+  // ── Empty state (DB not seeded yet) ────────────────────────────────────────
+  if (!heroContent) {
+    return (
+      <div className="min-h-screen bg-[#020617] text-white flex flex-col items-center justify-center gap-6 px-4 text-center">
+        <div className="text-6xl">🎬</div>
+        <h1 className="text-3xl font-bold">
+          Hilal<span className="text-amber-500">Stream</span>
+        </h1>
+        <p className="text-slate-400 max-w-md">
+          No content in the database yet. Run the seed command to populate the
+          catalog, or add series via the admin panel.
+        </p>
+        <div className="font-mono text-sm bg-slate-900 border border-slate-700 rounded-lg px-6 py-4 text-left space-y-1">
+          <p className="text-slate-500"># Run in your terminal:</p>
+          <p className="text-amber-400">npx prisma migrate dev --name init</p>
+          <p className="text-amber-400">npx tsx prisma/seed.ts</p>
+        </div>
+        <a
+          href="/admin"
+          className="bg-amber-500 hover:bg-amber-400 text-black font-bold px-6 py-2.5 rounded-lg transition"
+        >
+          Go to Admin Panel →
+        </a>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#020617] text-white selection:bg-amber-500/30">
       <Navbar onSearchClick={() => setIsSearchOpen(true)} />
@@ -62,6 +90,7 @@ export default function Index() {
         onMoreInfo={handleSeriesClick}
         onPlay={() => {
           setSelectedSeries(heroContent);
+          setPlayingEpisode(heroContent?.seasons?.[0]?.episodes?.[0] || null);
           setIsPlaying(true);
         }}
       />
@@ -145,12 +174,25 @@ export default function Index() {
           series={selectedSeries}
           trivia={trivia}
           onClose={() => setSelectedSeries(null)}
-          onPlay={() => setIsPlaying(true)}
+          onPlay={(ep) => {
+            setPlayingEpisode(
+              ep || selectedSeries.seasons?.[0]?.episodes?.[0] || null,
+            );
+            setIsPlaying(true);
+          }}
         />
       )}
 
       {isPlaying && selectedSeries && (
-        <VideoPlayer title={selectedSeries.title} onClose={closeVideo} />
+        <VideoPlayer
+          title={
+            playingEpisode
+              ? `${selectedSeries.title} - ${playingEpisode.title}`
+              : selectedSeries.title
+          }
+          videoUrl={playingEpisode?.videoUrl}
+          onClose={closeVideo}
+        />
       )}
 
       <AISearch

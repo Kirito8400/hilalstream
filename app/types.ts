@@ -4,6 +4,7 @@ export interface Episode {
   duration: string;
   thumbnail: string;
   description: string;
+  videoUrl?: string;
 }
 
 export interface Season {
