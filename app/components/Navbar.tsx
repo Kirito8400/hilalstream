@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { Link } from "@remix-run/react";
-import { Search, Bell, Sparkles } from "lucide-react";
+import { Link, useRouteLoaderData } from "@remix-run/react";
+import { Search, Bell, User as UserIcon } from "lucide-react";
 
 interface NavbarProps {
   onSearchClick: () => void;
@@ -8,6 +8,8 @@ interface NavbarProps {
 
 export default function Navbar({ onSearchClick }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
+  const rootData = useRouteLoaderData<{ user: any }>("root");
+  const user = rootData?.user;
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
@@ -71,15 +73,31 @@ export default function Navbar({ onSearchClick }: NavbarProps) {
           </span>
         </button>
 
-        <button className="hover:text-amber-500 transition">
-          <Bell size={20} />
-        </button>
-
-        <div className="flex items-center gap-2 cursor-pointer group relative">
-          <div className="w-8 h-8 rounded overflow-hidden border border-transparent group-hover:border-amber-500 transition">
-            <img src="https://picsum.photos/seed/user1/100/100" alt="User" />
-          </div>
-        </div>
+        {user ? (
+          <>
+            <button className="hover:text-amber-500 transition hidden md:block">
+              <Bell size={20} />
+            </button>
+            <Link
+              to="/profile"
+              className="flex items-center gap-2 cursor-pointer group relative"
+            >
+              <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center border border-transparent group-hover:border-amber-500 transition text-slate-300 group-hover:text-amber-500">
+                <UserIcon size={18} />
+              </div>
+              <span className="text-sm font-medium hidden md:block">
+                {user.name.split(" ")[0]}
+              </span>
+            </Link>
+          </>
+        ) : (
+          <Link
+            to="/login"
+            className="bg-amber-500 hover:bg-amber-600 text-black px-4 py-1.5 rounded-full text-sm font-bold transition shadow-[0_0_10px_rgba(251,191,36,0.3)]"
+          >
+            Sign In
+          </Link>
+        )}
       </div>
     </nav>
   );

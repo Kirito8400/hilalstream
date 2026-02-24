@@ -54,6 +54,9 @@ model Movie {
   playlistItems PlaylistItem[]
   sectionItems SectionItem[]
   heroSlides   HeroSlide[]
+  likes        Like[]
+  watchlists   WatchlistItem[]
+  history      History[]
 }
 
 model MovieTag {
@@ -94,6 +97,8 @@ model Series {
   cast         SeriesCast[]
   sectionItems SectionItem[]
   heroSlides   HeroSlide[]
+  likes        Like[]
+  watchlists   WatchlistItem[]
 }
 
 model SeriesTag {
@@ -134,6 +139,7 @@ model Episode {
   season       Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
   playlistItems PlaylistItem[]
   sectionItems SectionItem[]
+  history      History[]
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -212,4 +218,59 @@ model HeroSlide {
   series      Series?  @relation(fields: [seriesId], references: [id], onDelete: SetNull)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// User Authentication & Profile
+// ─────────────────────────────────────────────────────────────────────────────
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  likes        Like[]
+  watchlist    WatchlistItem[]
+  history      History[]
+}
+
+model Like {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  movieId   Int?
+  seriesId  Int?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  series    Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+
+  // A user can only like a specific movie or series once
+  @@unique([userId, movieId])
+  @@unique([userId, seriesId])
+}
+
+model WatchlistItem {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  movieId   Int?
+  seriesId  Int?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  series    Series?  @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, movieId])
+  @@unique([userId, seriesId])
+}
+
+model History {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  movieId   Int?
+  episodeId Int?
+  createdAt DateTime @default(now()) // Timestamp when they watched it
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  episode   Episode? @relation(fields: [episodeId], references: [id], onDelete: Cascade)
 }

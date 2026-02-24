@@ -1,13 +1,20 @@
 import { useState } from "react";
 import { json } from "@remix-run/node";
 import type { LoaderFunctionArgs, MetaFunction } from "@remix-run/node";
-import { useLoaderData, useNavigate } from "@remix-run/react";
+import {
+  useLoaderData,
+  useNavigate,
+  useLocation,
+  useFetcher,
+} from "@remix-run/react";
 import { getCatalog, getMovieById } from "~/data/catalog.server";
+import { getUserId } from "~/utils/auth.server";
+import { prisma } from "~/db.server";
 import VideoPlayer from "~/components/VideoPlayer";
 import Navbar from "~/components/Navbar";
 import SearchModal from "~/components/SearchModal";
-import { Plus, ThumbsUp, Play } from "lucide-react";
-import { Series } from "~/types"; // Search still uses Series
+import { Plus, ThumbsUp, Play, Check } from "lucide-react";
+import { Series } from "~/types";
 
 export const meta: MetaFunction<typeof loader> = ({ data }) => [
   {
@@ -16,23 +23,78 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
   { name: "description", content: data?.movie.description ?? "" },
 ];
 
-export async function loader({ params }: LoaderFunctionArgs) {
+export async function loader({ request, params }: LoaderFunctionArgs) {
   const id = params.id;
   if (!id) throw new Response("Not Found", { status: 404 });
 
   const movie = await getMovieById(id);
   if (!movie) throw new Response("Movie not found", { status: 404 });
 
+  const userIdStr = await getUserId(request);
+  let isLiked = false;
+  let isWatchlisted = false;
+
+  if (userIdStr) {
+    const userId = parseInt(userIdStr, 10);
+    const mId = parseInt(movie.id.toString(), 10);
+    const [like, watchlist] = await Promise.all([
+      prisma.like.findFirst({ where: { userId, movieId: mId } }),
+      prisma.watchlistItem.findFirst({ where: { userId, movieId: mId } }),
+    ]);
+    isLiked = !!like;
+    isWatchlisted = !!watchlist;
+  }
+
   const catalog = await getCatalog(); // For global search
 
-  return json({ movie, catalog });
+  return json({
+    movie,
+    catalog,
+    isLiked,
+    isWatchlisted,
+    isAuthenticated: !!userIdStr,
+  });
 }
 
 export default function MoviePage() {
-  const { movie, catalog } = useLoaderData<typeof loader>();
+  const { movie, catalog, isLiked, isWatchlisted, isAuthenticated } =
+    useLoaderData<typeof loader>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const fetcher = useFetcher();
   const [isPlaying, setIsPlaying] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  // Optimistic UI checks
+  const isInteractingLike = fetcher.formData?.get("actionType") === "like";
+  const optimisticLike = isInteractingLike ? !isLiked : isLiked;
+
+  const isInteractingWatchlist =
+    fetcher.formData?.get("actionType") === "watchlist";
+  const optimisticWatchlist = isInteractingWatchlist
+    ? !isWatchlisted
+    : isWatchlisted;
+
+  const handleAction = (actionType: string) => {
+    if (!isAuthenticated) {
+      navigate(`/login?redirectTo=${encodeURIComponent(location.pathname)}`);
+      return;
+    }
+    fetcher.submit(
+      { actionType, contentType: "movie", contentId: movie.id },
+      { method: "post", action: "/api/interact" },
+    );
+  };
+
+  const handlePlay = () => {
+    if (isAuthenticated) {
+      fetcher.submit(
+        { actionType: "history", contentType: "movie", contentId: movie.id },
+        { method: "post", action: "/api/interact" },
+      );
+    }
+    setIsPlaying(true);
+  };
 
   return (
     <div className="min-h-screen bg-[#020617] text-white">
@@ -56,16 +118,37 @@ export default function MoviePage() {
 
               <div className="flex flex-wrap items-center gap-4 mb-6">
                 <button
-                  onClick={() => setIsPlaying(true)}
+                  onClick={handlePlay}
                   className="bg-amber-500 text-black px-8 py-3 rounded font-bold hover:bg-amber-600 hover:text-white transition flex items-center gap-2"
                 >
                   <Play size={20} fill="currentColor" /> Play Movie
                 </button>
-                <button className="border border-gray-400 p-3 rounded-full hover:border-white transition bg-black/20 backdrop-blur-sm">
-                  <Plus size={20} />
+                <button
+                  onClick={() => handleAction("watchlist")}
+                  className={`border p-3 rounded-full transition backdrop-blur-sm ${
+                    optimisticWatchlist
+                      ? "border-amber-500 bg-amber-500 text-black"
+                      : "border-gray-400 hover:border-white bg-black/20 text-white"
+                  }`}
+                >
+                  {optimisticWatchlist ? (
+                    <Check size={20} />
+                  ) : (
+                    <Plus size={20} />
+                  )}
                 </button>
-                <button className="border border-gray-400 p-3 rounded-full hover:border-white transition bg-black/20 backdrop-blur-sm">
-                  <ThumbsUp size={20} />
+                <button
+                  onClick={() => handleAction("like")}
+                  className={`border p-3 rounded-full transition backdrop-blur-sm ${
+                    optimisticLike
+                      ? "border-amber-500 bg-amber-500 text-black"
+                      : "border-gray-400 hover:border-white bg-black/20 text-white"
+                  }`}
+                >
+                  <ThumbsUp
+                    size={20}
+                    fill={optimisticLike ? "currentColor" : "none"}
+                  />
                 </button>
               </div>
 
