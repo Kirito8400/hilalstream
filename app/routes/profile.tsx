@@ -9,7 +9,8 @@ import { prisma } from "~/db.server";
 import Navbar from "~/components/Navbar";
 import { useState } from "react";
 import SearchModal from "~/components/SearchModal";
-import { LogOut } from "lucide-react";
+import { LogOut, Play, Heart, Bookmark } from "lucide-react";
+import { motion } from "framer-motion";
 
 export const meta: MetaFunction = () => {
   return [{ title: "My Profile - HilalStream" }];
@@ -51,46 +52,86 @@ export default function Profile() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#020617] text-white">
+    <div className="min-h-screen bg-black text-white selection:bg-[#D4AF37] selection:text-black font-sans">
       <Navbar onSearchClick={() => setIsSearchOpen(true)} />
 
-      <div className="pt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+      <main className="pt-32 pb-32 max-w-7xl mx-auto px-6 md:px-12 lg:px-24">
         {/* Profile Header */}
-        <div className="flex flex-col md:flex-row items-center justify-between mb-12 gap-6 bg-slate-900/50 p-8 rounded-2xl border border-slate-800">
-          <div className="flex items-center gap-6">
-            <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center text-black text-3xl font-bold shadow-lg">
-              {user.name.charAt(0).toUpperCase()}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-10 mb-20 border-b border-white/10 pb-16"
+        >
+          <div className="flex flex-col md:flex-row items-start md:items-center gap-8">
+            <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border border-[#D4AF37]/30 flex items-center justify-center bg-black overflow-hidden relative group shrink-0">
+              <div className="absolute inset-0 bg-gradient-to-tr from-[#BF953F]/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+              <span className="text-4xl md:text-5xl font-serif text-[#D4AF37] font-light z-10">
+                {user.name.charAt(0).toUpperCase()}
+              </span>
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-white mb-1">
+              <p className="text-[#D4AF37] text-[10px] md:text-sm uppercase tracking-[0.2em] mb-3 font-bold">
+                Elite Member
+              </p>
+              <h1 className="text-5xl md:text-7xl font-serif font-light text-white tracking-tight mb-2">
                 {user.name}
               </h1>
-              <p className="text-slate-400">{user.email}</p>
+              <p className="text-neutral-500 font-light text-lg tracking-wide">
+                {user.email}
+              </p>
             </div>
           </div>
 
           <form action="/logout" method="post">
             <button
               type="submit"
-              className="flex items-center gap-2 px-6 py-2.5 bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-500 border border-slate-700 hover:border-red-500/50 rounded-lg transition"
+              className="group relative flex items-center gap-3 px-8 py-4 bg-transparent border border-white/20 hover:border-white transition-all duration-300 overflow-hidden"
             >
-              <LogOut size={18} />
-              Sign Out
+              <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)]" />
+              <LogOut
+                size={18}
+                className="relative z-10 text-white group-hover:text-black transition-colors duration-500"
+              />
+              <span className="relative z-10 font-bold text-xs uppercase tracking-[0.2em] text-white group-hover:text-black transition-colors duration-500">
+                Sign Out
+              </span>
             </button>
           </form>
-        </div>
+        </motion.div>
 
         {/* Watchlist Section */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-            My Watchlist
-          </h2>
+        <motion.section
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="mb-24"
+        >
+          <div className="flex items-center gap-4 mb-10">
+            <h2 className="text-3xl md:text-4xl font-serif font-light text-white">
+              My Watchlist
+            </h2>
+            <span className="text-neutral-600 font-light text-sm">
+              ({user.watchlist.length})
+            </span>
+          </div>
+
           {user.watchlist.length === 0 ? (
-            <div className="text-slate-500 bg-slate-900/40 p-8 rounded-xl border border-slate-800 border-dashed text-center">
-              Your watchlist is empty. Discover content to add!
+            <div className="text-neutral-500 border border-white/10 py-20 px-8 text-center font-light flex flex-col items-center justify-center gap-4 bg-white/[0.01]">
+              <Bookmark className="w-8 h-8 opacity-40 mb-2" />
+              <p className="text-lg tracking-wide">
+                Your cinematic queue is empty.
+              </p>
+              <Link
+                to="/"
+                className="text-[#D4AF37] text-sm uppercase tracking-widest font-bold mt-2 hover:text-white transition-colors"
+              >
+                Discover Masterpieces
+              </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
               {user.watchlist.map((item) => {
                 const target = item.movie || item.series;
                 const isMovie = !!item.movie;
@@ -103,36 +144,54 @@ export default function Profile() {
                   <Link
                     key={item.id}
                     to={link}
-                    className="group relative rounded-lg overflow-hidden block aspect-[2/3] bg-slate-800"
+                    className="group relative overflow-hidden block aspect-[2/3] bg-neutral-900"
                   >
                     <img
                       src={target.posterUrl || target.thumbnailUrl}
                       alt={target.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                      className="w-full h-full object-cover transform group-hover:scale-105 transition duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] opacity-90 group-hover:opacity-100"
                     />
-                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="bg-amber-500 text-black px-3 py-1 text-xs font-bold rounded-full">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-5">
+                      <span className="text-[#D4AF37] text-[10px] uppercase tracking-[0.2em] font-bold mb-2">
                         {isMovie ? "Movie" : "Series"}
                       </span>
+                      <h3 className="text-white font-medium text-base md:text-lg tracking-wide transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500 line-clamp-2">
+                        {target.title}
+                      </h3>
                     </div>
                   </Link>
                 );
               })}
             </div>
           )}
-        </div>
+        </motion.section>
 
         {/* Liked Content Section */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-            Liked Content
-          </h2>
+        <motion.section
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="mb-24"
+        >
+          <div className="flex items-center gap-4 mb-10">
+            <h2 className="text-3xl md:text-4xl font-serif font-light text-white">
+              Appreciated
+            </h2>
+            <span className="text-neutral-600 font-light text-sm">
+              ({user.likes.length})
+            </span>
+          </div>
+
           {user.likes.length === 0 ? (
-            <div className="text-slate-500 bg-slate-900/40 p-8 rounded-xl border border-slate-800 border-dashed text-center">
-              You haven't liked any content yet.
+            <div className="text-neutral-500 border border-white/10 py-20 px-8 text-center font-light flex flex-col items-center justify-center gap-4 bg-white/[0.01]">
+              <Heart className="w-8 h-8 opacity-40 mb-2" />
+              <p className="text-lg tracking-wide">
+                You haven't appreciated any content yet.
+              </p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
               {user.likes.map((item) => {
                 const target = item.movie || item.series;
                 const isMovie = !!item.movie;
@@ -145,36 +204,50 @@ export default function Profile() {
                   <Link
                     key={item.id}
                     to={link}
-                    className="group relative rounded-lg overflow-hidden block aspect-[2/3] bg-slate-800"
+                    className="group relative overflow-hidden block aspect-[2/3] bg-neutral-900"
                   >
                     <img
                       src={target.posterUrl || target.thumbnailUrl}
                       alt={target.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                      className="w-full h-full object-cover transform group-hover:scale-105 transition duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] opacity-90 group-hover:opacity-100"
                     />
-                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="bg-amber-500 text-black px-3 py-1 text-xs font-bold rounded-full">
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-5">
+                      <span className="text-[#D4AF37] text-[10px] uppercase tracking-[0.2em] font-bold mb-2">
                         {isMovie ? "Movie" : "Series"}
                       </span>
+                      <h3 className="text-white font-medium text-base md:text-lg tracking-wide transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500 line-clamp-2">
+                        {target.title}
+                      </h3>
                     </div>
                   </Link>
                 );
               })}
             </div>
           )}
-        </div>
+        </motion.section>
 
         {/* Recently Watched History */}
-        <div>
-          <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-            Recently Watched
-          </h2>
+        <motion.section
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <div className="flex items-center gap-4 mb-10">
+            <h2 className="text-3xl md:text-4xl font-serif font-light text-white">
+              Recent History
+            </h2>
+          </div>
+
           {user.history.length === 0 ? (
-            <div className="text-slate-500 bg-slate-900/40 p-8 rounded-xl border border-slate-800 border-dashed text-center">
-              Your viewing history is empty.
+            <div className="text-neutral-500 border border-white/10 py-16 px-8 text-center font-light flex flex-col items-center justify-center gap-4 bg-white/[0.01]">
+              <Play className="w-8 h-8 opacity-40 mb-2" />
+              <p className="text-lg tracking-wide">
+                Your viewing history is empty.
+              </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {user.history.map((item) => {
                 const isMovie = !!item.movie;
                 const title = isMovie ? item.movie?.title : item.episode?.title;
@@ -182,7 +255,7 @@ export default function Profile() {
                   ? "Movie"
                   : `${item.episode?.season.series.title} - S${item.episode?.season.number} E${item.episode?.order}`;
                 const thumbnail = isMovie
-                  ? item.movie?.thumbnailUrl
+                  ? item.movie?.heroImageUrl || item.movie?.thumbnailUrl
                   : item.episode?.thumbnailUrl;
                 const link = isMovie
                   ? `/movies/${item.movie?.id}`
@@ -194,22 +267,35 @@ export default function Profile() {
                   <Link
                     key={item.id}
                     to={link}
-                    className="flex gap-4 p-4 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/50 transition group"
+                    className="flex flex-col sm:flex-row gap-6 p-5 border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/20 transition-all duration-500 group"
                   >
-                    <div className="w-32 aspect-video bg-slate-800 rounded-lg overflow-hidden flex-shrink-0">
+                    <div className="w-full sm:w-48 aspect-video bg-neutral-900 overflow-hidden relative shrink-0">
                       <img
                         src={thumbnail}
                         alt={title}
-                        className="w-full h-full object-cover group-hover:opacity-80 transition"
+                        className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.25,1,0.5,1)]"
                       />
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                        <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/50">
+                          <Play className="w-4 h-4 text-white ml-0.5" />
+                        </div>
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0 flex flex-col justify-center">
-                      <h4 className="text-white font-bold truncate group-hover:text-amber-400 transition">
+                    <div className="flex-1 min-w-0 flex flex-col justify-center py-2">
+                      <div className="flex items-center gap-3 mb-3">
+                        <span className="text-[#D4AF37] text-[10px] uppercase tracking-[0.2em] font-bold">
+                          {isMovie ? "Movie" : "Series"}
+                        </span>
+                        <span className="w-1 h-1 rounded-full bg-white/20" />
+                        <span className="text-neutral-500 text-xs font-light tracking-wider uppercase">
+                          {new Date(item.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                      <h4 className="text-white text-xl md:text-2xl font-serif font-light group-hover:text-[#D4AF37] transition-colors duration-500 mb-2 truncate">
                         {title}
                       </h4>
-                      <p className="text-sm text-slate-400 mt-1">{subtitle}</p>
-                      <p className="text-xs text-slate-500 mt-2">
-                        {new Date(item.createdAt).toLocaleDateString()}
+                      <p className="text-neutral-400 font-light text-sm truncate">
+                        {subtitle}
                       </p>
                     </div>
                   </Link>
@@ -217,8 +303,8 @@ export default function Profile() {
               })}
             </div>
           )}
-        </div>
-      </div>
+        </motion.section>
+      </main>
 
       <SearchModal
         isOpen={isSearchOpen}
