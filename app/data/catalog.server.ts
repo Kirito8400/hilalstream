@@ -239,6 +239,63 @@ export async function getFeaturedContent(): Promise<SearchHit[]> {
   return hits.sort((a, b) => b.matchScore - a.matchScore).slice(0, 8);
 }
 
+function levenshteinDistance(a: string, b: string): number {
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+
+  const matrix = Array.from({ length: a.length + 1 }, () =>
+    new Array(b.length + 1).fill(0),
+  );
+
+  for (let i = 0; i <= a.length; i++) matrix[i][0] = i;
+  for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
+
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      matrix[i][j] = Math.min(
+        matrix[i - 1][j] + 1,
+        matrix[i][j - 1] + 1,
+        matrix[i - 1][j - 1] + cost,
+      );
+    }
+  }
+
+  return matrix[a.length][b.length];
+}
+
+function getMatchScore(queryWord: string, targetText: string): number {
+  const query = queryWord.toLowerCase();
+  const target = targetText.toLowerCase();
+
+  if (!target) return 0;
+
+  if (target === query) return 15; // Exact full match
+
+  const targetWords = target.split(/\s+/);
+  if (targetWords.includes(query)) return 10; // Exact word match
+
+  if (target.includes(query)) {
+    if (query.length > 2 && target.startsWith(query)) return 8; // Prefix match
+    return 5; // Substring match
+  }
+
+  let bestFuzzyScore = 0;
+  for (const tWord of targetWords) {
+    if (Math.abs(tWord.length - query.length) > 2) continue;
+
+    const distance = levenshteinDistance(query, tWord);
+
+    if (distance === 1 && query.length >= 3) {
+      bestFuzzyScore = Math.max(bestFuzzyScore, 4);
+    } else if (distance === 2 && query.length >= 5) {
+      bestFuzzyScore = Math.max(bestFuzzyScore, 2);
+    }
+  }
+
+  return bestFuzzyScore;
+}
+
 export async function searchCatalog(query: string): Promise<SearchHit[]> {
   const q = query.toLowerCase().trim();
   if (!q) return [];
@@ -266,21 +323,38 @@ export async function searchCatalog(query: string): Promise<SearchHit[]> {
     for (const item of items) {
       let score = 0;
       const words = q.split(/\s+/);
-      for (const word of words) {
-        if (item.title.toLowerCase().includes(word)) score += 10;
-        else if (item.description.toLowerCase().includes(word)) score += 5;
 
-        if (item.tags.some((t: any) => t.tag.name.toLowerCase().includes(word)))
-          score += 8;
-        if (
-          item.cast.some((c: any) =>
-            c.castMember.name.toLowerCase().includes(word),
-          )
-        )
-          score += 6;
+      for (const word of words) {
+        // Title scoring
+        const titleScore = getMatchScore(word, item.title);
+        if (titleScore > 0) {
+          score += titleScore * 2; // Title matches are highly weighted
+        } else {
+          // Only check description if title didn't match, to avoid double counting
+          const descScore = getMatchScore(word, item.description || "");
+          score += descScore * 0.5;
+        }
+
+        // Tags scoring
+        let maxTagScore = 0;
+        for (const t of item.tags) {
+          maxTagScore = Math.max(maxTagScore, getMatchScore(word, t.tag.name));
+        }
+        score += maxTagScore * 1.5;
+
+        // Cast scoring
+        let maxCastScore = 0;
+        for (const c of item.cast) {
+          maxCastScore = Math.max(
+            maxCastScore,
+            getMatchScore(word, c.castMember.name),
+          );
+        }
+        score += maxCastScore * 1.2;
       }
 
-      if (score > 0) {
+      if (score > 2) {
+        // Require a minimum threshold to filter out weak fuzzy matches
         hits.push({
           hit: {
             id: String(item.id),
