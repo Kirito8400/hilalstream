@@ -6,9 +6,43 @@
  */
 
 import { prisma } from "~/db.server";
-import type { Series, Episode, Season, SearchResult } from "~/types";
+import type { Series, Episode, Season, SearchResult, Movie } from "~/types";
 
 // ── Prisma → Frontend type mappers ────────────────────────────────────────────
+
+function mapMovie(m: {
+  id: number;
+  title: string;
+  description: string;
+  thumbnailUrl: string;
+  posterUrl: string;
+  heroImageUrl: string;
+  videoUrl: string;
+  rating: string;
+  year: number;
+  duration: string;
+  matchScore: number;
+  trending: boolean;
+  tags: { tag: { name: string } }[];
+  cast: { castMember: { name: string } }[];
+}): Movie {
+  return {
+    id: String(m.id),
+    title: m.title,
+    description: m.description,
+    thumbnail: m.thumbnailUrl,
+    poster: m.posterUrl,
+    heroImage: m.heroImageUrl,
+    videoUrl: m.videoUrl,
+    rating: m.rating,
+    year: m.year,
+    duration: m.duration,
+    matchScore: m.matchScore,
+    trending: m.trending,
+    tags: m.tags.map((t) => t.tag.name),
+    cast: m.cast.map((c) => c.castMember.name),
+  };
+}
 
 function mapEpisode(ep: {
   id: number;
@@ -103,6 +137,20 @@ export async function getSeriesById(id: string): Promise<Series | null> {
     include: seriesInclude,
   });
   return row ? mapSeries(row) : null;
+}
+
+export async function getMovieById(id: string): Promise<Movie | null> {
+  const numId = parseInt(id, 10);
+  if (isNaN(numId)) return null;
+
+  const row = await prisma.movie.findUnique({
+    where: { id: numId },
+    include: {
+      tags: { include: { tag: true } },
+      cast: { include: { castMember: true } },
+    },
+  });
+  return row ? mapMovie(row) : null;
 }
 
 export async function searchCatalog(query: string): Promise<SearchResult[]> {

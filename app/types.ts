@@ -34,6 +34,23 @@ export interface SearchResult {
   reason: string;
 }
 
+export interface Movie {
+  id: string;
+  title: string;
+  description: string;
+  thumbnail: string;
+  poster: string;
+  heroImage: string;
+  videoUrl: string;
+  rating: string;
+  year: number;
+  duration: string;
+  matchScore: number;
+  trending: boolean;
+  tags: string[];
+  cast: string[];
+}
+
 export type ContentType = "movie" | "series" | "episode";
 
 export interface ContentItem {

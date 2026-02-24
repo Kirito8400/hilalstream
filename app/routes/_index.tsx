@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { json } from "@remix-run/node";
 import type { LoaderFunctionArgs, MetaFunction } from "@remix-run/node";
-import { useLoaderData } from "@remix-run/react";
+import { useLoaderData, useNavigate } from "@remix-run/react";
 import { getSeriesTrivia } from "~/data/catalog.server";
 import { prisma } from "~/db.server";
 import { Series, Episode, ContentItem } from "~/types";
 import Navbar from "~/components/Navbar";
 import Hero from "~/components/Hero";
 import ContentRow from "~/components/ContentRow";
-import SeriesModal from "~/components/SeriesModal";
 import VideoPlayer from "~/components/VideoPlayer";
 import AISearch from "~/components/AISearch";
 
@@ -166,23 +165,18 @@ export async function loader(_: LoaderFunctionArgs) {
 
 export default function Index() {
   const { sections, heroSeries, triviaMap } = useLoaderData<typeof loader>();
+  const navigate = useNavigate();
 
-  const [selectedSeries, setSelectedSeries] = useState<Series | null>(null);
   const [playingVideoUrl, setPlayingVideoUrl] = useState<string | null>(null);
   const [playingVideoTitle, setPlayingVideoTitle] = useState<string>("");
   const [isPlaying, setIsPlaying] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
-  const trivia = selectedSeries ? triviaMap[selectedSeries.id] : undefined;
-
   const handleItemClick = (item: ContentItem) => {
     if (item.type === "series") {
-      setSelectedSeries(item.originalData);
-      setIsPlaying(false);
+      navigate(`/series/${item.originalData.id}`);
     } else if (item.type === "movie") {
-      setPlayingVideoTitle(item.title);
-      setPlayingVideoUrl(item.originalData.videoUrl);
-      setIsPlaying(true);
+      navigate(`/movies/${item.originalData.id}`);
     } else if (item.type === "episode") {
       setPlayingVideoTitle(item.title);
       setPlayingVideoUrl(item.originalData.videoUrl);
@@ -228,9 +222,8 @@ export default function Index() {
 
       <Hero
         series={heroSeries}
-        onMoreInfo={(s) => setSelectedSeries(s)}
+        onMoreInfo={(s) => navigate(`/series/${s.id}`)}
         onPlay={() => {
-          setSelectedSeries(heroSeries);
           const firstEp = heroSeries?.seasons?.[0]?.episodes?.[0];
           setPlayingVideoTitle(
             firstEp
@@ -300,25 +293,6 @@ export default function Index() {
         </div>
       </footer>
 
-      {/* Modals & Overlays */}
-      {selectedSeries && !isPlaying && (
-        <SeriesModal
-          series={selectedSeries}
-          trivia={trivia}
-          onClose={() => setSelectedSeries(null)}
-          onPlay={(ep) => {
-            const epToPlay = ep || selectedSeries.seasons?.[0]?.episodes?.[0];
-            setPlayingVideoTitle(
-              epToPlay
-                ? `${selectedSeries.title} - ${epToPlay.title}`
-                : selectedSeries.title,
-            );
-            setPlayingVideoUrl(epToPlay?.videoUrl || null);
-            setIsPlaying(true);
-          }}
-        />
-      )}
-
       {isPlaying && (
         <VideoPlayer
           title={playingVideoTitle || "Video"}
@@ -333,7 +307,7 @@ export default function Index() {
         catalog={[]} // Will refactor search later if needed, passing empty array for now
         onSeriesClick={(s) => {
           setIsSearchOpen(false);
-          setSelectedSeries(s);
+          navigate(`/series/${s.id}`);
         }}
       />
     </div>
