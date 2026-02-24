@@ -6,12 +6,22 @@ import {
 import path from "path";
 import fs from "fs";
 
-export const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
-
-// Ensure the upload directory exists
-if (!fs.existsSync(UPLOAD_DIR)) {
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+// In serverless environments (Vercel/Lambda), the filesystem is read-only
+// except for /tmp. Detect this and use /tmp as the upload directory.
+function getUploadDir(): string {
+  const preferredDir = path.join(process.cwd(), "public", "uploads");
+  try {
+    fs.mkdirSync(preferredDir, { recursive: true });
+    return preferredDir;
+  } catch {
+    // Fallback to /tmp for serverless environments
+    const tmpDir = path.join("/tmp", "uploads");
+    fs.mkdirSync(tmpDir, { recursive: true });
+    return tmpDir;
+  }
 }
+
+export const UPLOAD_DIR = getUploadDir();
 
 export const standardFileUploadHandler = unstable_createFileUploadHandler({
   directory: UPLOAD_DIR,
