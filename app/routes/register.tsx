@@ -81,7 +81,7 @@ export default function Register() {
   const redirectTo = searchParams.get("redirectTo") || "/";
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col md:flex-row font-sans selection:bg-[#D4AF37] selection:text-black">
+    <div className="min-h-screen bg-black text-white flex flex-col md:flex-row font-sans selection:bg-[#D4AF37] selection:text-black overflow-y-auto">
       {/* Left Column - Branding (Hidden on small screens) */}
       <div className="relative hidden md:flex md:w-1/2 lg:w-[55%] flex-col justify-between p-12 lg:p-24 overflow-hidden border-r border-white/5 md:order-last">
         {/* Background glow & noise */}
@@ -135,7 +135,10 @@ export default function Register() {
             animate="visible"
             className="mb-14"
           >
-            <motion.div variants={itemVariants} className="md:hidden mb-16">
+            <motion.div
+              variants={itemVariants}
+              className="md:hidden mb-12 flex justify-center w-full"
+            >
               <Link to="/" className="inline-flex items-center gap-3 group">
                 <div className="w-8 h-8 rounded-full border border-[#D4AF37]/30 flex items-center justify-center bg-black/50 overflow-hidden relative">
                   <div className="w-2.5 h-2.5 bg-gradient-to-r from-[#BF953F] to-[#B38728] rotate-45 group-hover:rotate-180 transition-transform duration-700" />
@@ -148,7 +151,7 @@ export default function Register() {
 
             <motion.h1
               variants={itemVariants}
-              className="text-4xl font-serif font-light mb-4"
+              className="text-3xl sm:text-4xl font-serif font-light mb-2 sm:mb-4"
             >
               Membership
             </motion.h1>
@@ -234,7 +237,7 @@ export default function Register() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full relative group overflow-hidden bg-white text-black py-4 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-500 hover:shadow-[0_0_30px_rgba(255,255,255,0.15)]"
+                className="w-full relative group overflow-hidden bg-white text-black py-4 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-500 hover:shadow-[0_0_30px_rgba(255,255,255,0.15)] active:scale-95"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-[#BF953F] via-[#FCF6BA] to-[#B38728] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <div className="relative flex items-center justify-center">

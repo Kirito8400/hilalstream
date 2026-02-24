@@ -30,7 +30,7 @@ export default function VideoPlayer({
       {/* Back button */}
       <button
         onClick={onClose}
-        className="absolute top-8 left-8 text-neutral-400 z-50 hover:text-white transition-colors duration-300 p-3 bg-white/5 rounded-full backdrop-blur-md border border-white/10 hover:bg-white/10 outline-none"
+        className="absolute top-[calc(env(safe-area-inset-top)+1rem)] left-4 md:left-8 text-neutral-400 z-50 hover:text-white transition-colors duration-300 p-4 md:p-3 bg-white/5 rounded-full backdrop-blur-md border border-white/10 hover:bg-white/10 outline-none active:scale-95"
       >
         <X size={24} strokeWidth={1.5} />
       </button>
@@ -68,7 +68,7 @@ export default function VideoPlayer({
 
         {/* Controls Overlay (Only for Mock Player) */}
         {!videoUrl && (
-          <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12 bg-gradient-to-t from-black via-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+          <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12 pb-[calc(env(safe-area-inset-bottom)+2rem)] bg-gradient-to-t from-black via-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
             {/* Minimalist Progress Bar */}
             <div className="w-full h-1 bg-white/20 rounded-full mb-8 cursor-pointer relative group/progress transition-all duration-300 hover:h-1.5">
               <div
@@ -83,22 +83,22 @@ export default function VideoPlayer({
               <div className="flex items-center gap-8">
                 <button
                   onClick={() => setIsPlaying(!isPlaying)}
-                  className="text-white hover:text-[#D4AF37] transition-colors duration-300 outline-none"
+                  className="text-white hover:text-[#D4AF37] transition-colors duration-300 outline-none p-2 -ml-2 active:scale-95"
                 >
                   {isPlaying ? (
-                    <Pause size={28} fill="currentColor" />
+                    <Pause size={32} fill="currentColor" />
                   ) : (
-                    <Play size={28} fill="currentColor" />
+                    <Play size={32} fill="currentColor" />
                   )}
                 </button>
                 <button
                   onClick={() => setIsMuted(!isMuted)}
-                  className="text-white hover:text-[#D4AF37] transition-colors duration-300 outline-none"
+                  className="text-white hover:text-[#D4AF37] transition-colors duration-300 outline-none p-2 active:scale-95"
                 >
                   {isMuted ? (
-                    <VolumeX size={24} strokeWidth={1.5} />
+                    <VolumeX size={28} strokeWidth={1.5} />
                   ) : (
-                    <Volume2 size={24} strokeWidth={1.5} />
+                    <Volume2 size={28} strokeWidth={1.5} />
                   )}
                 </button>
 
@@ -112,9 +112,9 @@ export default function VideoPlayer({
                 </div>
               </div>
 
-              <div className="flex items-center gap-6">
-                <button className="text-neutral-400 hover:text-white transition-colors duration-300 outline-none">
-                  <Maximize size={24} strokeWidth={1.5} />
+              <div className="flex items-center gap-4 md:gap-6">
+                <button className="text-neutral-400 hover:text-white transition-colors duration-300 outline-none p-2 active:scale-95">
+                  <Maximize size={28} strokeWidth={1.5} />
                 </button>
               </div>
             </div>

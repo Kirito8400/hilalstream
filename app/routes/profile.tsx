@@ -7,6 +7,7 @@ import { useLoaderData, Link } from "@remix-run/react";
 import { requireUserId } from "~/utils/auth.server";
 import { prisma } from "~/db.server";
 import Navbar from "~/components/Navbar";
+import BottomNavigation from "~/components/BottomNavigation";
 import { useState } from "react";
 import SearchModal from "~/components/SearchModal";
 import { LogOut, Play, Heart, Bookmark } from "lucide-react";
@@ -54,8 +55,9 @@ export default function Profile() {
   return (
     <div className="min-h-screen bg-black text-white selection:bg-[#D4AF37] selection:text-black font-sans">
       <Navbar onSearchClick={() => setIsSearchOpen(true)} />
+      <BottomNavigation onSearchClick={() => setIsSearchOpen(true)} />
 
-      <main className="pt-32 pb-32 max-w-7xl mx-auto px-6 md:px-12 lg:px-24">
+      <main className="pt-24 md:pt-32 pb-32 max-w-7xl mx-auto px-5 md:px-12 lg:px-24">
         {/* Profile Header */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -63,30 +65,34 @@ export default function Profile() {
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-10 mb-20 border-b border-white/10 pb-16"
         >
-          <div className="flex flex-col md:flex-row items-start md:items-center gap-8">
-            <div className="w-24 h-24 md:w-32 md:h-32 rounded-full border border-[#D4AF37]/30 flex items-center justify-center bg-black overflow-hidden relative group shrink-0">
+          <div className="flex flex-col sm:flex-row items-center sm:items-end gap-6 md:gap-8 text-center sm:text-left w-full sm:w-auto">
+            <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full border border-[#D4AF37]/30 flex items-center justify-center bg-black overflow-hidden relative group shrink-0 mx-auto sm:mx-0">
               <div className="absolute inset-0 bg-gradient-to-tr from-[#BF953F]/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
               <span className="text-4xl md:text-5xl font-serif text-[#D4AF37] font-light z-10">
                 {user.name.charAt(0).toUpperCase()}
               </span>
             </div>
             <div>
-              <p className="text-[#D4AF37] text-[10px] md:text-sm uppercase tracking-[0.2em] mb-3 font-bold">
+              <p className="text-[#D4AF37] text-[10px] md:text-sm uppercase tracking-[0.2em] mb-2 md:mb-3 font-bold mt-4 sm:mt-0">
                 Elite Member
               </p>
-              <h1 className="text-5xl md:text-7xl font-serif font-light text-white tracking-tight mb-2">
+              <h1 className="text-4xl md:text-5xl lg:text-7xl font-serif font-light text-white tracking-tight mb-2">
                 {user.name}
               </h1>
-              <p className="text-neutral-500 font-light text-lg tracking-wide">
+              <p className="text-neutral-500 font-light text-sm md:text-lg tracking-wide">
                 {user.email}
               </p>
             </div>
           </div>
 
-          <form action="/logout" method="post">
+          <form
+            action="/logout"
+            method="post"
+            className="w-full lg:w-auto mt-6 lg:mt-0 flex justify-center lg:justify-end"
+          >
             <button
               type="submit"
-              className="group relative flex items-center gap-3 px-8 py-4 bg-transparent border border-white/20 hover:border-white transition-all duration-300 overflow-hidden"
+              className="group relative flex items-center justify-center gap-3 px-8 py-3.5 md:py-4 w-full md:w-auto bg-transparent border border-white/20 hover:border-white active:scale-95 transition-all duration-300 overflow-hidden"
             >
               <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)]" />
               <LogOut
@@ -267,7 +273,7 @@ export default function Profile() {
                   <Link
                     key={item.id}
                     to={link}
-                    className="flex flex-col sm:flex-row gap-6 p-5 border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/20 transition-all duration-500 group"
+                    className="flex flex-col sm:flex-row gap-4 sm:gap-6 p-4 md:p-5 border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/20 active:scale-[0.98] transition-all duration-500 group"
                   >
                     <div className="w-full sm:w-48 aspect-video bg-neutral-900 overflow-hidden relative shrink-0">
                       <img

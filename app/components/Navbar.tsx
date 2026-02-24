@@ -23,7 +23,7 @@ export default function Navbar({ onSearchClick }: NavbarProps) {
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-700 px-6 md:px-16 py-5 flex items-center justify-between font-sans ${
+      className={`flex fixed top-0 left-0 right-0 z-50 transition-all duration-700 px-4 md:px-16 py-3 md:py-5 items-center justify-between font-sans ${
         isScrolled
           ? "bg-black/80 backdrop-blur-xl border-b border-white/5"
           : "bg-gradient-to-b from-black/90 via-black/50 to-transparent"
@@ -33,13 +33,13 @@ export default function Navbar({ onSearchClick }: NavbarProps) {
         {/* Logo */}
         <Link
           to="/"
-          className="flex items-center gap-3 cursor-pointer group outline-none"
+          className="flex items-center gap-2 md:gap-3 cursor-pointer group outline-none"
         >
-          <div className="w-10 h-10 rounded-full border border-[#D4AF37]/30 flex items-center justify-center bg-black/50 shadow-[0_0_15px_rgba(212,175,55,0.05)] relative overflow-hidden transition-all duration-500 group-hover:border-[#D4AF37]/60 group-hover:shadow-[0_0_20px_rgba(212,175,55,0.2)]">
+          <div className="w-8 h-8 md:w-10 md:h-10 rounded-full border border-[#D4AF37]/30 flex items-center justify-center bg-black/50 shadow-[0_0_15px_rgba(212,175,55,0.05)] relative overflow-hidden transition-all duration-500 group-hover:border-[#D4AF37]/60 group-hover:shadow-[0_0_20px_rgba(212,175,55,0.2)]">
             <div className="absolute inset-0 bg-gradient-to-br from-[#BF953F] via-[#FCF6BA] to-[#B38728] opacity-10" />
-            <div className="w-3.5 h-3.5 bg-gradient-to-r from-[#BF953F] to-[#B38728] rotate-45 group-hover:rotate-180 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]" />
+            <div className="w-2.5 h-2.5 md:w-3.5 md:h-3.5 bg-gradient-to-r from-[#BF953F] to-[#B38728] rotate-45 group-hover:rotate-180 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]" />
           </div>
-          <span className="text-2xl font-extrabold tracking-tighter uppercase text-white transition-opacity group-hover:opacity-90">
+          <span className="text-xl md:text-2xl font-extrabold tracking-tighter uppercase text-white transition-opacity group-hover:opacity-90">
             Hilal
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#BF953F] via-[#FCF6BA] to-[#B38728]">
               Stream
@@ -91,7 +91,7 @@ export default function Navbar({ onSearchClick }: NavbarProps) {
         </ul>
       </div>
 
-      <div className="flex items-center gap-6">
+      <div className="hidden md:flex items-center gap-6">
         {/* Search Trigger */}
         <button
           onClick={onSearchClick}

@@ -12,6 +12,7 @@ import { getUserId } from "~/utils/auth.server";
 import { prisma } from "~/db.server";
 import VideoPlayer from "~/components/VideoPlayer";
 import Navbar from "~/components/Navbar";
+import BottomNavigation from "~/components/BottomNavigation";
 import SearchModal from "~/components/SearchModal";
 import { Plus, ThumbsUp, Play, Check } from "lucide-react";
 import { Series } from "~/types";
@@ -100,6 +101,7 @@ export default function MoviePage() {
   return (
     <div className="min-h-screen bg-black text-white selection:bg-[#D4AF37] selection:text-black font-sans">
       <Navbar onSearchClick={() => setIsSearchOpen(true)} />
+      <BottomNavigation onSearchClick={() => setIsSearchOpen(true)} />
 
       <AnimatePresence mode="wait">
         {!isPlaying ? (

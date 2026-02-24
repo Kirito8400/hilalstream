@@ -6,6 +6,7 @@ import { getSeriesTrivia, getHeroSlides } from "~/data/catalog.server";
 import { prisma } from "~/db.server";
 import { Series, Episode, ContentItem } from "~/types";
 import Navbar from "~/components/Navbar";
+import BottomNavigation from "~/components/BottomNavigation";
 import Hero from "~/components/Hero";
 import ContentRow from "~/components/ContentRow";
 import VideoPlayer from "~/components/VideoPlayer";
@@ -183,6 +184,7 @@ export default function Index() {
   return (
     <div className="min-h-screen bg-black text-white selection:bg-[#D4AF37] selection:text-black">
       <Navbar onSearchClick={() => setIsSearchOpen(true)} />
+      <BottomNavigation onSearchClick={() => setIsSearchOpen(true)} />
 
       <Hero
         slides={heroSlides as any}

@@ -31,7 +31,7 @@ export default function Hero({ slides, onMoreInfo, onPlay }: HeroProps) {
     setCurrentIndex((c) => (c - 1 + slides.length) % slides.length);
 
   return (
-    <div className="relative w-full h-[70vh] md:h-[90vh] lg:h-screen overflow-hidden group font-sans">
+    <div className="relative w-full h-[85svh] md:h-[90vh] lg:h-screen lg:min-h-[700px] overflow-hidden group font-sans">
       <AnimatePresence mode="sync">
         {/* Background Image mapped to slide changes */}
         <motion.div
@@ -55,7 +55,7 @@ export default function Hero({ slides, onMoreInfo, onPlay }: HeroProps) {
       </AnimatePresence>
 
       {/* Content */}
-      <div className="absolute inset-0 flex items-center px-6 md:px-16 pt-24 z-10">
+      <div className="absolute inset-0 flex flex-col justify-end px-5 md:px-16 pb-28 md:pb-32 pt-24 z-10 w-full">
         <AnimatePresence mode="popLayout">
           <motion.div
             key={`content-${slide.id}`}
@@ -68,7 +68,7 @@ export default function Hero({ slides, onMoreInfo, onPlay }: HeroProps) {
               staggerChildren: 0.1,
               delayChildren: 0.2,
             }}
-            className="max-w-3xl space-y-6 md:space-y-8"
+            className="w-full max-w-3xl space-y-4 md:space-y-8"
           >
             {/* Tagline / Context */}
             <motion.div
@@ -84,7 +84,7 @@ export default function Hero({ slides, onMoreInfo, onPlay }: HeroProps) {
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-5xl md:text-7xl lg:text-8xl font-serif font-light text-white tracking-tight leading-[1.1]"
+              className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-serif font-light text-white tracking-tight leading-[1.1]"
             >
               {slide.title}
             </motion.h1>
@@ -93,7 +93,7 @@ export default function Hero({ slides, onMoreInfo, onPlay }: HeroProps) {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex flex-wrap items-center gap-4 text-[11px] uppercase tracking-[0.15em] font-medium text-neutral-400"
+              className="flex flex-wrap items-center gap-3 md:gap-4 text-[10px] md:text-[11px] uppercase tracking-[0.15em] font-medium text-neutral-400"
             >
               {underlying?.matchScore && (
                 <span className="text-[#D4AF37]">
@@ -115,7 +115,7 @@ export default function Hero({ slides, onMoreInfo, onPlay }: HeroProps) {
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-neutral-400 font-light text-sm md:text-lg lg:text-xl line-clamp-3 md:line-clamp-4 leading-relaxed max-w-2xl"
+              className="text-neutral-400 font-light text-sm md:text-lg lg:text-xl line-clamp-2 sm:line-clamp-3 md:line-clamp-4 leading-relaxed max-w-2xl"
             >
               {slide.description}
             </motion.p>
@@ -124,12 +124,12 @@ export default function Hero({ slides, onMoreInfo, onPlay }: HeroProps) {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex items-center gap-6 pt-4"
+              className="flex flex-wrap items-center gap-4 md:gap-6 pt-4"
             >
               {/* Primary "Stark White" Action */}
               <button
                 onClick={() => onPlay(slide)}
-                className="relative group overflow-hidden bg-white text-black px-10 py-4 transition-all duration-500 hover:shadow-[0_0_30px_rgba(255,255,255,0.15)] outline-none"
+                className="relative group overflow-hidden bg-white text-black px-6 py-3.5 md:px-10 md:py-4 transition-all duration-500 hover:shadow-[0_0_30px_rgba(255,255,255,0.15)] active:scale-[0.98] active:opacity-90 outline-none"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-[#BF953F] via-[#FCF6BA] to-[#B38728] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <div className="relative flex items-center justify-center gap-3">
@@ -147,7 +147,7 @@ export default function Hero({ slides, onMoreInfo, onPlay }: HeroProps) {
               {/* Secondary Ghost Action */}
               <button
                 onClick={() => onMoreInfo(slide)}
-                className="relative group overflow-hidden bg-transparent border border-white/20 text-white px-8 py-4 transition-all duration-500 hover:border-white outline-none"
+                className="relative group overflow-hidden bg-transparent border border-white/20 text-white px-6 py-3.5 md:px-8 md:py-4 transition-all duration-500 hover:border-white active:scale-[0.98] active:opacity-90 outline-none"
               >
                 <div className="flex items-center justify-center gap-3">
                   <Info
@@ -181,7 +181,7 @@ export default function Hero({ slides, onMoreInfo, onPlay }: HeroProps) {
           </button>
 
           {/* Minimalist Indicators */}
-          <div className="absolute bottom-8 right-16 z-20 flex gap-3">
+          <div className="absolute bottom-6 md:bottom-8 right-6 md:right-16 z-20 flex gap-2 md:gap-3">
             {slides.map((_, i) => (
               <button
                 key={i}

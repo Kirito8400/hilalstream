@@ -37,12 +37,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
     >
       <head>
         <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=0"
+        />
         <title>HilalStream | Premiere</title>
         <Meta />
         <Links />
       </head>
-      <body className="antialiased min-h-screen flex flex-col">
+      <body className="antialiased min-h-screen flex flex-col pt-0 md:pb-[calc(env(safe-area-inset-bottom)+72px)] md:pb-[env(safe-area-inset-bottom)]">
         {children}
         <ScrollRestoration />
         <Scripts />

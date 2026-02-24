@@ -14,11 +14,11 @@ export default function ContentCard({
 }: ContentCardProps) {
   return (
     <div
-      className={`relative group cursor-pointer transition-all duration-500 z-0 hover:z-10 text-white font-sans flex-shrink-0
+      className={`relative group cursor-pointer transition-all duration-500 z-0 hover:z-10 active:scale-[0.98] active:opacity-90 text-white font-sans flex-shrink-0
         ${
           variant === "portrait"
-            ? "w-[160px] md:w-[220px] aspect-[2/3]"
-            : "w-[260px] md:w-[340px] aspect-video"
+            ? "w-[140px] md:w-[220px] aspect-[2/3]"
+            : "w-[240px] md:w-[340px] aspect-video"
         }
       `}
       onClick={() => onClick(item)}
