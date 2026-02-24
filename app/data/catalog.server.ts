@@ -6,7 +6,7 @@
  */
 
 import { prisma } from "~/db.server";
-import type { Series, Episode, Season, SearchResult, Movie } from "~/types";
+import type { Series, Episode, Season, SearchHit, Movie } from "~/types";
 
 export interface HeroSlide {
   id: string;
@@ -203,35 +203,106 @@ export async function getMovieById(id: string): Promise<Movie | null> {
   return row ? mapMovie(row) : null;
 }
 
-export async function searchCatalog(query: string): Promise<SearchResult[]> {
+export async function getFeaturedContent(): Promise<SearchHit[]> {
+  const [movies, series] = await Promise.all([
+    prisma.movie.findMany({
+      where: { trending: true, published: true },
+      take: 4,
+      orderBy: { matchScore: "desc" },
+    }),
+    prisma.series.findMany({
+      where: { trending: true, published: true },
+      take: 4,
+      orderBy: { matchScore: "desc" },
+    }),
+  ]);
+
+  const hits: SearchHit[] = [
+    ...movies.map((m) => ({
+      id: String(m.id),
+      title: m.title,
+      type: "movie" as const,
+      thumbnail: m.thumbnailUrl,
+      year: m.year,
+      matchScore: m.matchScore,
+    })),
+    ...series.map((s) => ({
+      id: String(s.id),
+      title: s.title,
+      type: "series" as const,
+      thumbnail: s.thumbnailUrl,
+      year: s.year,
+      matchScore: s.matchScore,
+    })),
+  ];
+
+  return hits.sort((a, b) => b.matchScore - a.matchScore).slice(0, 8);
+}
+
+export async function searchCatalog(query: string): Promise<SearchHit[]> {
   const q = query.toLowerCase().trim();
   if (!q) return [];
 
-  const catalog = await getCatalog();
+  const [movies, series] = await Promise.all([
+    prisma.movie.findMany({
+      where: { published: true },
+      include: {
+        tags: { include: { tag: true } },
+        cast: { include: { castMember: true } },
+      },
+    }),
+    prisma.series.findMany({
+      where: { published: true },
+      include: {
+        tags: { include: { tag: true } },
+        cast: { include: { castMember: true } },
+      },
+    }),
+  ]);
 
-  const scored = catalog
-    .map((s) => {
+  const hits: { hit: SearchHit; score: number }[] = [];
+
+  const processItems = (items: any[], type: "movie" | "series") => {
+    for (const item of items) {
       let score = 0;
       const words = q.split(/\s+/);
       for (const word of words) {
-        if (s.title.toLowerCase().includes(word)) score += 10;
-        else if (s.description.toLowerCase().includes(word)) score += 5;
-        if (s.tags.some((t) => t.toLowerCase().includes(word))) score += 8;
-        if (s.cast.some((c) => c.toLowerCase().includes(word))) score += 6;
-      }
-      return { s, score };
-    })
-    .filter(({ score }) => score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 6);
+        if (item.title.toLowerCase().includes(word)) score += 10;
+        else if (item.description.toLowerCase().includes(word)) score += 5;
 
-  return scored.map(({ s, score }) => ({
-    seriesId: s.id,
-    reason:
-      score > 15
-        ? `Perfect match — ${s.title} fits exactly what you're looking for`
-        : `${s.title} (${s.year}) — ${s.tags.slice(0, 2).join(", ")}`,
-  }));
+        if (item.tags.some((t: any) => t.tag.name.toLowerCase().includes(word)))
+          score += 8;
+        if (
+          item.cast.some((c: any) =>
+            c.castMember.name.toLowerCase().includes(word),
+          )
+        )
+          score += 6;
+      }
+
+      if (score > 0) {
+        hits.push({
+          hit: {
+            id: String(item.id),
+            title: item.title,
+            type,
+            thumbnail: item.thumbnailUrl,
+            year: item.year,
+            matchScore: item.matchScore,
+          },
+          score,
+        });
+      }
+    }
+  };
+
+  processItems(movies, "movie");
+  processItems(series, "series");
+
+  return hits
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 8)
+    .map((h) => h.hit);
 }
 
 export function getSeriesTrivia(series: Series): string {

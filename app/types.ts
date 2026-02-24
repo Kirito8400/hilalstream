@@ -29,9 +29,13 @@ export interface Series {
   trending?: boolean;
 }
 
-export interface SearchResult {
-  seriesId: string;
-  reason: string;
+export interface SearchHit {
+  id: string; // Either series.id or movie.id
+  title: string;
+  type: "movie" | "series";
+  thumbnail: string;
+  year: number;
+  matchScore: number;
 }
 
 export interface Movie {

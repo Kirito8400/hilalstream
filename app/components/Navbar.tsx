@@ -57,19 +57,18 @@ export default function Navbar({ onSearchClick }: NavbarProps) {
       </div>
 
       <div className="flex items-center gap-4 text-white">
-        {/* AI Search Trigger */}
+        {/* Search Trigger */}
         <button
           onClick={onSearchClick}
-          className="flex items-center gap-2 bg-slate-800/60 hover:bg-slate-700/80 px-3 py-1.5 rounded-full border border-slate-600 hover:border-amber-500/50 transition-all group"
+          className="flex items-center gap-2 bg-slate-800/60 hover:bg-slate-700/80 px-4 py-1.5 rounded-full border border-slate-600 hover:border-amber-500/50 transition-all group"
         >
-          <Sparkles
-            size={14}
-            className="text-amber-500 group-hover:rotate-12 transition-transform"
+          <Search
+            size={16}
+            className="text-slate-300 group-hover:text-amber-500 transition-colors"
           />
           <span className="text-xs font-semibold text-gray-300 group-hover:text-white hidden md:inline">
-            AI Search
+            Search
           </span>
-          <Search size={16} className="md:hidden" />
         </button>
 
         <button className="hover:text-amber-500 transition">

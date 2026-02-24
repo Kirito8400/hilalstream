@@ -9,7 +9,7 @@ import {
 } from "~/data/catalog.server";
 import VideoPlayer from "~/components/VideoPlayer";
 import Navbar from "~/components/Navbar";
-import AISearch from "~/components/AISearch";
+import SearchModal from "~/components/SearchModal";
 import { Series, Episode } from "~/types";
 import { Plus, ThumbsUp, Sparkles, Play } from "lucide-react";
 
@@ -263,13 +263,13 @@ export default function SeriesPage() {
         />
       )}
 
-      <AISearch
+      <SearchModal
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
-        catalog={catalog}
-        onSeriesClick={(s: Series) => {
+        onResultClick={(hit) => {
           setIsSearchOpen(false);
-          navigate(`/series/${s.id}`);
+          if (hit.type === "series") navigate(`/series/${hit.id}`);
+          else navigate(`/movies/${hit.id}`);
         }}
       />
     </div>

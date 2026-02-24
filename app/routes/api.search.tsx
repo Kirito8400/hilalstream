@@ -1,13 +1,14 @@
 import { json } from "@remix-run/node";
-import type { ActionFunctionArgs } from "@remix-run/node";
-import { searchCatalog } from "~/data/catalog.server";
+import type { LoaderFunctionArgs } from "@remix-run/node";
+import { searchCatalog, getFeaturedContent } from "~/data/catalog.server";
 
-export async function action({ request }: ActionFunctionArgs) {
-  const formData = await request.formData();
-  const query = String(formData.get("query") ?? "");
+export async function loader({ request }: LoaderFunctionArgs) {
+  const url = new URL(request.url);
+  const query = url.searchParams.get("q") || "";
 
   if (!query.trim()) {
-    return json([], { status: 200 });
+    const featured = await getFeaturedContent();
+    return json(featured);
   }
 
   const results = await searchCatalog(query);

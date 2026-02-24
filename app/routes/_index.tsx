@@ -9,7 +9,7 @@ import Navbar from "~/components/Navbar";
 import Hero from "~/components/Hero";
 import ContentRow from "~/components/ContentRow";
 import VideoPlayer from "~/components/VideoPlayer";
-import AISearch from "~/components/AISearch";
+import SearchModal from "~/components/SearchModal";
 
 export const meta: MetaFunction = () => [
   { title: "HilalStream — Stream the Best Arabic & Turkish Drama" },
@@ -274,13 +274,13 @@ export default function Index() {
         />
       )}
 
-      <AISearch
+      <SearchModal
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
-        catalog={[]} // Will refactor search later if needed, passing empty array for now
-        onSeriesClick={(s) => {
+        onResultClick={(hit) => {
           setIsSearchOpen(false);
-          navigate(`/series/${s.id}`);
+          if (hit.type === "series") navigate(`/series/${hit.id}`);
+          else navigate(`/movies/${hit.id}`);
         }}
       />
     </div>

@@ -5,7 +5,7 @@ import { useLoaderData, useNavigate } from "@remix-run/react";
 import { getCatalog, getMovieById } from "~/data/catalog.server";
 import VideoPlayer from "~/components/VideoPlayer";
 import Navbar from "~/components/Navbar";
-import AISearch from "~/components/AISearch";
+import SearchModal from "~/components/SearchModal";
 import { Plus, ThumbsUp, Play } from "lucide-react";
 import { Series } from "~/types"; // Search still uses Series
 
@@ -137,14 +137,13 @@ export default function MoviePage() {
         />
       )}
 
-      <AISearch
+      <SearchModal
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
-        catalog={catalog}
-        onSeriesClick={(s: Series) => {
+        onResultClick={(hit) => {
           setIsSearchOpen(false);
-          // Assuming search only returns Series for now, but could be dynamic
-          navigate(`/series/${s.id}`);
+          if (hit.type === "series") navigate(`/series/${hit.id}`);
+          else navigate(`/movies/${hit.id}`);
         }}
       />
     </div>
