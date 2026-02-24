@@ -318,6 +318,33 @@ async function main() {
   }
   console.log(`✅ Sections seeded`);
 
+  // ── Hero Slides ─────────────────────────────────────────────────────────────
+  console.log("\n🎬 Seeding hero slides…");
+
+  // Pick the top 3 trending series for our hero slides
+  const topTrending = await prisma.series.findMany({
+    where: { trending: true },
+    take: 3,
+  });
+
+  for (let i = 0; i < topTrending.length; i++) {
+    const series = topTrending[i];
+    await prisma.heroSlide.upsert({
+      where: { id: i + 1 },
+      create: {
+        id: i + 1,
+        order: i,
+        seriesId: series.id,
+        // We leave title/description/imageUrl null to fallback to the series data by default
+      },
+      update: {
+        order: i,
+        seriesId: series.id,
+      },
+    });
+  }
+  console.log(`✅ Hero slides seeded`);
+
   console.log("\n   → Admin panel:  http://localhost:5173/admin");
   console.log("   → Public site:  http://localhost:5173/\n");
 }

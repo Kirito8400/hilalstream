@@ -19,6 +19,7 @@ import {
   X,
   ChevronRight,
   LayoutTemplate,
+  Image,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -35,6 +36,7 @@ const navItems = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/admin/movies", label: "Movies", icon: Film },
   { to: "/admin/series", label: "Series", icon: Tv },
+  { to: "/admin/hero", label: "Hero Slides", icon: Image },
   { to: "/admin/sections", label: "Sections", icon: LayoutTemplate },
   { to: "/admin/playlists", label: "Playlists", icon: ListVideo },
 ];

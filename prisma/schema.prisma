@@ -53,6 +53,7 @@ model Movie {
   cast         MovieCast[]
   playlistItems PlaylistItem[]
   sectionItems SectionItem[]
+  heroSlides   HeroSlide[]
 }
 
 model MovieTag {
@@ -92,6 +93,7 @@ model Series {
   tags         SeriesTag[]
   cast         SeriesCast[]
   sectionItems SectionItem[]
+  heroSlides   HeroSlide[]
 }
 
 model SeriesTag {
@@ -192,4 +194,22 @@ model AdminUser {
   username     String   @unique
   passwordHash String
   createdAt    DateTime @default(now())
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Hero Slideshow
+// ─────────────────────────────────────────────────────────────────────────────
+model HeroSlide {
+  id          Int      @id @default(autoincrement())
+  order       Int      @default(0)
+  title       String?  // Optional override for the media title
+  description String?  // Optional override for the media description
+  imageUrl    String?  // Optional override for the hero image
+  published   Boolean  @default(true)
+  movieId     Int?
+  seriesId    Int?
+  movie       Movie?   @relation(fields: [movieId], references: [id], onDelete: SetNull)
+  series      Series?  @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

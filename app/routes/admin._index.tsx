@@ -11,6 +11,7 @@ import {
   PlusCircle,
   Eye,
   LayoutTemplate,
+  Image,
 } from "lucide-react";
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -23,6 +24,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     playlistCount,
     sectionCount,
     trendingCount,
+    heroSlideCount,
     recentMovies,
     recentSeries,
   ] = await Promise.all([
@@ -35,6 +37,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
       prisma.movie.count({ where: { trending: true } }),
       prisma.series.count({ where: { trending: true } }),
     ]).then(([m, s]) => m + s),
+    prisma.heroSlide.count(),
     prisma.movie.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),
     prisma.series.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),
   ]);
@@ -46,6 +49,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     playlistCount,
     sectionCount,
     trendingCount,
+    heroSlideCount,
     recentMovies,
     recentSeries,
   });
@@ -59,6 +63,7 @@ export default function AdminDashboard() {
     playlistCount,
     sectionCount,
     trendingCount,
+    heroSlideCount,
     recentMovies,
     recentSeries,
   } = useLoaderData<typeof loader>();
@@ -93,6 +98,13 @@ export default function AdminDashboard() {
       href: "/admin/playlists",
     },
     {
+      label: "Hero Slides",
+      value: heroSlideCount,
+      icon: Image,
+      color: "pink",
+      href: "/admin/hero",
+    },
+    {
       label: "Sections",
       value: sectionCount,
       icon: LayoutTemplate,
@@ -115,6 +127,7 @@ export default function AdminDashboard() {
     purple: "bg-purple-500/10 text-purple-400 border-purple-500/20",
     teal: "bg-teal-500/10 text-teal-400 border-teal-500/20",
     rose: "bg-rose-500/10 text-rose-400 border-rose-500/20",
+    pink: "bg-pink-500/10 text-pink-400 border-pink-500/20",
   };
 
   return (
@@ -186,7 +199,7 @@ export default function AdminDashboard() {
             </div>
           ) : (
             <div className="space-y-3">
-              {recentMovies.map((m) => (
+              {recentMovies.map((m: any) => (
                 <div key={m.id} className="flex items-center gap-3 group">
                   <div className="w-10 h-10 rounded bg-slate-800 overflow-hidden flex-shrink-0">
                     {m.thumbnailUrl ? (
@@ -239,7 +252,7 @@ export default function AdminDashboard() {
             </div>
           ) : (
             <div className="space-y-3">
-              {recentSeries.map((s) => (
+              {recentSeries.map((s: any) => (
                 <div key={s.id} className="flex items-center gap-3 group">
                   <div className="w-10 h-10 rounded bg-slate-800 overflow-hidden flex-shrink-0">
                     {s.thumbnailUrl ? (

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { json } from "@remix-run/node";
 import type { LoaderFunctionArgs, MetaFunction } from "@remix-run/node";
 import { useLoaderData, useNavigate } from "@remix-run/react";
-import { getSeriesTrivia } from "~/data/catalog.server";
+import { getSeriesTrivia, getHeroSlides } from "~/data/catalog.server";
 import { prisma } from "~/db.server";
 import { Series, Episode, ContentItem } from "~/types";
 import Navbar from "~/components/Navbar";
@@ -41,45 +41,7 @@ export async function loader(_: LoaderFunctionArgs) {
     },
   });
 
-  const heroContentRaw = await prisma.series.findFirst({
-    where: { trending: true, published: true },
-    include: {
-      seasons: { include: { episodes: true } },
-      tags: { include: { tag: true } },
-      cast: { include: { castMember: true } },
-    },
-  });
-
-  // map Prisma Series to ~types.ts Series structure for Hero
-  const heroSeries: Series | null = heroContentRaw
-    ? {
-        id: String(heroContentRaw.id),
-        title: heroContentRaw.title,
-        description: heroContentRaw.description,
-        thumbnail: heroContentRaw.thumbnailUrl,
-        poster: heroContentRaw.posterUrl,
-        heroImage: heroContentRaw.heroImageUrl,
-        rating: heroContentRaw.rating,
-        year: heroContentRaw.year,
-        matchScore: heroContentRaw.matchScore,
-        trending: heroContentRaw.trending,
-        tags: heroContentRaw.tags.map((t) => t.tag.name),
-        cast: heroContentRaw.cast.map((c) => c.castMember.name),
-        seasons: heroContentRaw.seasons.map((s) => ({
-          id: String(s.id),
-          number: s.number,
-          title: s.title,
-          episodes: s.episodes.map((e) => ({
-            id: String(e.id),
-            title: e.title,
-            duration: e.duration,
-            thumbnail: e.thumbnailUrl,
-            description: e.description,
-            videoUrl: e.videoUrl,
-          })),
-        })),
-      }
-    : null;
+  const heroSlides = await getHeroSlides();
 
   const formattedSections = sections.map((s: any) => ({
     ...s,
@@ -157,14 +119,16 @@ export async function loader(_: LoaderFunctionArgs) {
   }));
 
   const triviaMap: Record<string, string> = {};
-  if (heroSeries) triviaMap[heroSeries.id] = getSeriesTrivia(heroSeries);
-  // Optional: loop over sections to get trivia for series items if needed
+  heroSlides.forEach((slide) => {
+    if (slide.series)
+      triviaMap[slide.series.id] = getSeriesTrivia(slide.series);
+  });
 
-  return json({ sections: formattedSections, heroSeries, triviaMap });
+  return json({ sections: formattedSections, heroSlides, triviaMap });
 }
 
 export default function Index() {
-  const { sections, heroSeries, triviaMap } = useLoaderData<typeof loader>();
+  const { sections, heroSlides, triviaMap } = useLoaderData<typeof loader>();
   const navigate = useNavigate();
 
   const [playingVideoUrl, setPlayingVideoUrl] = useState<string | null>(null);
@@ -190,7 +154,7 @@ export default function Index() {
   };
 
   // ── Empty state (DB not seeded yet) ────────────────────────────────────────
-  if (!heroSeries) {
+  if (!heroSlides || heroSlides.length === 0) {
     return (
       <div className="min-h-screen bg-[#020617] text-white flex flex-col items-center justify-center gap-6 px-4 text-center">
         <div className="text-6xl">🎬</div>
@@ -221,17 +185,26 @@ export default function Index() {
       <Navbar onSearchClick={() => setIsSearchOpen(true)} />
 
       <Hero
-        series={heroSeries}
-        onMoreInfo={(s) => navigate(`/series/${s.id}`)}
-        onPlay={() => {
-          const firstEp = heroSeries?.seasons?.[0]?.episodes?.[0];
-          setPlayingVideoTitle(
-            firstEp
-              ? `${heroSeries.title} - ${firstEp.title}`
-              : heroSeries.title,
-          );
-          setPlayingVideoUrl(firstEp?.videoUrl || null);
-          setIsPlaying(true);
+        slides={heroSlides as any}
+        onMoreInfo={(slide) => {
+          if (slide.seriesId) navigate(`/series/${slide.seriesId}`);
+          else if (slide.movieId) navigate(`/movies/${slide.movieId}`);
+        }}
+        onPlay={(slide) => {
+          if (slide.series) {
+            const firstEp = slide.series.seasons?.[0]?.episodes?.[0];
+            setPlayingVideoTitle(
+              firstEp
+                ? `${slide.series.title} - ${firstEp.title}`
+                : slide.series.title,
+            );
+            setPlayingVideoUrl(firstEp?.videoUrl || null);
+            setIsPlaying(true);
+          } else if (slide.movie) {
+            setPlayingVideoTitle(slide.movie.title);
+            setPlayingVideoUrl(slide.movie.videoUrl || null);
+            setIsPlaying(true);
+          }
         }}
       />
 

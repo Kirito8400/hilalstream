@@ -8,6 +8,19 @@
 import { prisma } from "~/db.server";
 import type { Series, Episode, Season, SearchResult, Movie } from "~/types";
 
+export interface HeroSlide {
+  id: string;
+  order: number;
+  title: string;
+  description: string;
+  imageUrl: string;
+  published: boolean;
+  movieId?: string;
+  seriesId?: string;
+  movie?: Movie;
+  series?: Series;
+}
+
 // ── Prisma → Frontend type mappers ────────────────────────────────────────────
 
 function mapMovie(m: {
@@ -137,6 +150,43 @@ export async function getSeriesById(id: string): Promise<Series | null> {
     include: seriesInclude,
   });
   return row ? mapSeries(row) : null;
+}
+
+export async function getHeroSlides(): Promise<HeroSlide[]> {
+  const slides = await prisma.heroSlide.findMany({
+    where: { published: true },
+    orderBy: { order: "asc" },
+    include: {
+      movie: {
+        include: {
+          tags: { include: { tag: true } },
+          cast: { include: { castMember: true } },
+        },
+      },
+      series: {
+        include: seriesInclude,
+      },
+    },
+  });
+
+  return slides.map((s) => ({
+    id: String(s.id),
+    order: s.order,
+    title: s.title || s.series?.title || s.movie?.title || "",
+    description:
+      s.description || s.series?.description || s.movie?.description || "",
+    imageUrl:
+      s.imageUrl ||
+      s.series?.heroImageUrl ||
+      s.movie?.heroImageUrl ||
+      s.series?.posterUrl ||
+      "",
+    published: s.published,
+    movieId: s.movieId ? String(s.movieId) : undefined,
+    seriesId: s.seriesId ? String(s.seriesId) : undefined,
+    movie: s.movie ? mapMovie(s.movie) : undefined,
+    series: s.series ? mapSeries(s.series) : undefined,
+  }));
 }
 
 export async function getMovieById(id: string): Promise<Movie | null> {
