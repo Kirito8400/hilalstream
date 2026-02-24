@@ -33,3 +33,20 @@ export interface SearchResult {
   seriesId: string;
   reason: string;
 }
+
+export type ContentType = "movie" | "series" | "episode";
+
+export interface ContentItem {
+  id: string;
+  title: string;
+  type: ContentType;
+  thumbnail: string;
+  poster: string;
+  matchScore: number;
+  rating: string;
+  year?: number;
+  tags: string[];
+  seasonCount?: number;
+  duration?: string;
+  originalData: any; // Keep the raw Series, Movie, or Episode object
+}

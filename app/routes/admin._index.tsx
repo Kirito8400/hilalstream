@@ -3,7 +3,15 @@ import type { LoaderFunctionArgs } from "@remix-run/node";
 import { useLoaderData, Link } from "@remix-run/react";
 import { requireAdminUser } from "~/utils/session.server";
 import { prisma } from "~/db.server";
-import { Film, Tv, ListVideo, TrendingUp, PlusCircle, Eye } from "lucide-react";
+import {
+  Film,
+  Tv,
+  ListVideo,
+  TrendingUp,
+  PlusCircle,
+  Eye,
+  LayoutTemplate,
+} from "lucide-react";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   await requireAdminUser(request);
@@ -13,6 +21,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     seriesCount,
     episodeCount,
     playlistCount,
+    sectionCount,
     trendingCount,
     recentMovies,
     recentSeries,
@@ -21,8 +30,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
     prisma.series.count(),
     prisma.episode.count(),
     prisma.playlist.count(),
-    prisma.movie.count({ where: { trending: true } }) +
-      (await prisma.series.count({ where: { trending: true } })),
+    prisma.section.count(),
+    Promise.all([
+      prisma.movie.count({ where: { trending: true } }),
+      prisma.series.count({ where: { trending: true } }),
+    ]).then(([m, s]) => m + s),
     prisma.movie.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),
     prisma.series.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),
   ]);
@@ -32,6 +44,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     seriesCount,
     episodeCount,
     playlistCount,
+    sectionCount,
     trendingCount,
     recentMovies,
     recentSeries,
@@ -44,6 +57,7 @@ export default function AdminDashboard() {
     seriesCount,
     episodeCount,
     playlistCount,
+    sectionCount,
     trendingCount,
     recentMovies,
     recentSeries,
@@ -79,6 +93,13 @@ export default function AdminDashboard() {
       href: "/admin/playlists",
     },
     {
+      label: "Sections",
+      value: sectionCount,
+      icon: LayoutTemplate,
+      color: "teal",
+      href: "/admin/sections",
+    },
+    {
       label: "Trending",
       value: trendingCount,
       icon: TrendingUp,
@@ -92,6 +113,7 @@ export default function AdminDashboard() {
     blue: "bg-blue-500/10 text-blue-400 border-blue-500/20",
     green: "bg-green-500/10 text-green-400 border-green-500/20",
     purple: "bg-purple-500/10 text-purple-400 border-purple-500/20",
+    teal: "bg-teal-500/10 text-teal-400 border-teal-500/20",
     rose: "bg-rose-500/10 text-rose-400 border-rose-500/20",
   };
 
@@ -124,7 +146,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         {stats.map(({ label, value, icon: Icon, color, href }) => (
           <Link
             key={label}

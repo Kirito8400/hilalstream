@@ -1,19 +1,19 @@
 import { useRef } from "react";
-import { Series } from "~/types";
-import SeriesCard from "~/components/SeriesCard";
+import { ContentItem } from "~/types";
+import ContentCard from "~/components/ContentCard";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface ContentRowProps {
   title: string;
-  series: Series[];
-  onSeriesClick: (series: Series) => void;
+  items: ContentItem[];
+  onItemClick: (item: ContentItem) => void;
   isPortrait?: boolean;
 }
 
 export default function ContentRow({
   title,
-  series,
-  onSeriesClick,
+  items,
+  onItemClick,
   isPortrait = false,
 }: ContentRowProps) {
   const rowRef = useRef<HTMLDivElement>(null);
@@ -29,7 +29,7 @@ export default function ContentRow({
     }
   };
 
-  if (series.length === 0) return null;
+  if (items.length === 0) return null;
 
   return (
     <div className="py-8 px-4 md:px-12 relative group/row">
@@ -50,11 +50,11 @@ export default function ContentRow({
           ref={rowRef}
           className="flex gap-4 overflow-x-auto no-scrollbar py-4 px-1 scroll-smooth"
         >
-          {series.map((item) => (
-            <SeriesCard
+          {items.map((item) => (
+            <ContentCard
               key={item.id}
-              series={item}
-              onClick={onSeriesClick}
+              item={item}
+              onClick={onItemClick}
               variant={isPortrait ? "portrait" : "landscape"}
             />
           ))}

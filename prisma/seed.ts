@@ -230,7 +230,95 @@ async function main() {
 
   const total = await prisma.series.count();
   console.log(`\n✅ Catalog seeded  →  ${total} series in database`);
-  console.log("   → Admin panel:  http://localhost:5173/admin");
+
+  // ── Sections (Homepage) ─────────────────────────────────────────────────────
+  console.log("\n📺 Seeding homepage sections…");
+  const SECTIONS = [
+    { title: "Trending Now", order: 0, isPortrait: false },
+    { title: "Epic Historical Dramas", order: 1, isPortrait: true },
+    { title: "Action Packed", order: 2, isPortrait: false },
+    { title: "Critically Acclaimed Dramas", order: 3, isPortrait: false },
+  ];
+
+  for (const s of SECTIONS) {
+    await prisma.section.upsert({
+      where: { id: s.order + 1 }, // Just use order + 1 as roughly static ID for seed
+      create: { id: s.order + 1, ...s },
+      update: s,
+    });
+  }
+
+  // Attach some items to sections based on tags
+  // 1. Trending
+  const trendingSeries = await prisma.series.findMany({
+    where: { trending: true },
+  });
+  for (let i = 0; i < trendingSeries.length; i++) {
+    await prisma.sectionItem.upsert({
+      where: { id: i + 1 },
+      create: {
+        id: i + 1,
+        sectionId: 1,
+        order: i,
+        seriesId: trendingSeries[i].id,
+      },
+      update: { sectionId: 1, order: i, seriesId: trendingSeries[i].id },
+    });
+  }
+
+  // 2. Historical
+  const historySeries = await prisma.series.findMany({
+    where: { tags: { some: { tag: { name: "History" } } } },
+  });
+  for (let i = 0; i < historySeries.length; i++) {
+    await prisma.sectionItem.upsert({
+      where: { id: 100 + i },
+      create: {
+        id: 100 + i,
+        sectionId: 2,
+        order: i,
+        seriesId: historySeries[i].id,
+      },
+      update: { sectionId: 2, order: i, seriesId: historySeries[i].id },
+    });
+  }
+
+  // 3. Action
+  const actionSeries = await prisma.series.findMany({
+    where: { tags: { some: { tag: { name: "Action" } } } },
+  });
+  for (let i = 0; i < actionSeries.length; i++) {
+    await prisma.sectionItem.upsert({
+      where: { id: 200 + i },
+      create: {
+        id: 200 + i,
+        sectionId: 3,
+        order: i,
+        seriesId: actionSeries[i].id,
+      },
+      update: { sectionId: 3, order: i, seriesId: actionSeries[i].id },
+    });
+  }
+
+  // 4. Drama
+  const dramaSeries = await prisma.series.findMany({
+    where: { tags: { some: { tag: { name: "Drama" } } } },
+  });
+  for (let i = 0; i < dramaSeries.length; i++) {
+    await prisma.sectionItem.upsert({
+      where: { id: 300 + i },
+      create: {
+        id: 300 + i,
+        sectionId: 4,
+        order: i,
+        seriesId: dramaSeries[i].id,
+      },
+      update: { sectionId: 4, order: i, seriesId: dramaSeries[i].id },
+    });
+  }
+  console.log(`✅ Sections seeded`);
+
+  console.log("\n   → Admin panel:  http://localhost:5173/admin");
   console.log("   → Public site:  http://localhost:5173/\n");
 }
 

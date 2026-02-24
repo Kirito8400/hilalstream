@@ -2,8 +2,9 @@ import { useState } from "react";
 import { json } from "@remix-run/node";
 import type { LoaderFunctionArgs, MetaFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
-import { getCatalog, getSeriesTrivia } from "~/data/catalog.server";
-import { Series, Episode } from "~/types";
+import { getSeriesTrivia } from "~/data/catalog.server";
+import { prisma } from "~/db.server";
+import { Series, Episode, ContentItem } from "~/types";
 import Navbar from "~/components/Navbar";
 import Hero from "~/components/Hero";
 import ContentRow from "~/components/ContentRow";
@@ -21,41 +22,181 @@ export const meta: MetaFunction = () => [
 ];
 
 export async function loader(_: LoaderFunctionArgs) {
-  const catalog = await getCatalog();
-  // Pre-compute trivia for all series on the server so we never import
-  // catalog.server in the client bundle
+  const sections = await prisma.section.findMany({
+    where: { published: true },
+    orderBy: { order: "asc" },
+    include: {
+      items: {
+        orderBy: { order: "asc" },
+        include: {
+          movie: { include: { tags: { include: { tag: true } } } },
+          series: {
+            include: {
+              tags: { include: { tag: true } },
+              seasons: { include: { episodes: true } },
+            },
+          },
+          episode: { include: { season: { include: { series: true } } } },
+        },
+      },
+    },
+  });
+
+  const heroContentRaw = await prisma.series.findFirst({
+    where: { trending: true, published: true },
+    include: {
+      seasons: { include: { episodes: true } },
+      tags: { include: { tag: true } },
+      cast: { include: { castMember: true } },
+    },
+  });
+
+  // map Prisma Series to ~types.ts Series structure for Hero
+  const heroSeries: Series | null = heroContentRaw
+    ? {
+        id: String(heroContentRaw.id),
+        title: heroContentRaw.title,
+        description: heroContentRaw.description,
+        thumbnail: heroContentRaw.thumbnailUrl,
+        poster: heroContentRaw.posterUrl,
+        heroImage: heroContentRaw.heroImageUrl,
+        rating: heroContentRaw.rating,
+        year: heroContentRaw.year,
+        matchScore: heroContentRaw.matchScore,
+        trending: heroContentRaw.trending,
+        tags: heroContentRaw.tags.map((t) => t.tag.name),
+        cast: heroContentRaw.cast.map((c) => c.castMember.name),
+        seasons: heroContentRaw.seasons.map((s) => ({
+          id: String(s.id),
+          number: s.number,
+          title: s.title,
+          episodes: s.episodes.map((e) => ({
+            id: String(e.id),
+            title: e.title,
+            duration: e.duration,
+            thumbnail: e.thumbnailUrl,
+            description: e.description,
+            videoUrl: e.videoUrl,
+          })),
+        })),
+      }
+    : null;
+
+  const formattedSections = sections.map((s: any) => ({
+    ...s,
+    contentItems: s.items
+      .map((i: any) => {
+        if (i.movie) {
+          return {
+            id: `movie-${i.movie.id}`,
+            title: i.movie.title,
+            type: "movie",
+            thumbnail: i.movie.thumbnailUrl,
+            poster: i.movie.posterUrl,
+            matchScore: i.movie.matchScore,
+            rating: i.movie.rating,
+            year: i.movie.year,
+            tags: i.movie.tags.map((t: any) => t.tag.name),
+            originalData: i.movie,
+          } as ContentItem;
+        } else if (i.series) {
+          return {
+            id: `series-${i.series.id}`,
+            title: i.series.title,
+            type: "series",
+            thumbnail: i.series.thumbnailUrl,
+            poster: i.series.posterUrl,
+            matchScore: i.series.matchScore,
+            rating: i.series.rating,
+            year: i.series.year,
+            seasonCount: i.series.seasons.length,
+            tags: i.series.tags.map((t: any) => t.tag.name),
+            // Remap series data to types.Series structure so that SeriesModal can use it
+            originalData: {
+              id: String(i.series.id),
+              title: i.series.title,
+              description: i.series.description,
+              thumbnail: i.series.thumbnailUrl,
+              poster: i.series.posterUrl,
+              heroImage: i.series.heroImageUrl,
+              rating: i.series.rating,
+              year: i.series.year,
+              matchScore: i.series.matchScore,
+              tags: i.series.tags.map((t: any) => t.tag.name),
+              cast: [], // Simplified for now since we don't query Cast for row items
+              seasons: i.series.seasons.map((sec: any) => ({
+                id: String(sec.id),
+                number: sec.number,
+                episodes: sec.episodes.map((e: any) => ({
+                  id: String(e.id),
+                  title: e.title,
+                  duration: e.duration,
+                  thumbnail: e.thumbnailUrl,
+                  description: e.description,
+                  videoUrl: e.videoUrl,
+                })),
+              })),
+            },
+          } as ContentItem;
+        } else if (i.episode) {
+          return {
+            id: `ep-${i.episode.id}`,
+            title: i.episode.title,
+            type: "episode",
+            thumbnail: i.episode.thumbnailUrl,
+            poster: i.episode.thumbnailUrl,
+            matchScore: 80,
+            rating: "TV-14",
+            duration: i.episode.duration,
+            tags: [],
+            originalData: i.episode,
+          } as ContentItem;
+        }
+        return null;
+      })
+      .filter(Boolean) as ContentItem[],
+  }));
+
   const triviaMap: Record<string, string> = {};
-  for (const s of catalog) {
-    triviaMap[s.id] = getSeriesTrivia(s);
-  }
-  return json({ catalog, triviaMap });
+  if (heroSeries) triviaMap[heroSeries.id] = getSeriesTrivia(heroSeries);
+  // Optional: loop over sections to get trivia for series items if needed
+
+  return json({ sections: formattedSections, heroSeries, triviaMap });
 }
 
 export default function Index() {
-  const { catalog, triviaMap } = useLoaderData<typeof loader>();
+  const { sections, heroSeries, triviaMap } = useLoaderData<typeof loader>();
 
   const [selectedSeries, setSelectedSeries] = useState<Series | null>(null);
-  const [playingEpisode, setPlayingEpisode] = useState<Episode | null>(null);
+  const [playingVideoUrl, setPlayingVideoUrl] = useState<string | null>(null);
+  const [playingVideoTitle, setPlayingVideoTitle] = useState<string>("");
   const [isPlaying, setIsPlaying] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
-  const heroContent = catalog[0];
-  const trendingSeries = catalog.filter((s) => s.trending);
-  const historySeries = catalog.filter((s) => s.tags.includes("History"));
-  const actionSeries = catalog.filter((s) => s.tags.includes("Action"));
-  const dramaSeries = catalog.filter((s) => s.tags.includes("Drama"));
-
   const trivia = selectedSeries ? triviaMap[selectedSeries.id] : undefined;
 
-  const handleSeriesClick = (series: Series) => {
-    setSelectedSeries(series);
-    setIsPlaying(false);
+  const handleItemClick = (item: ContentItem) => {
+    if (item.type === "series") {
+      setSelectedSeries(item.originalData);
+      setIsPlaying(false);
+    } else if (item.type === "movie") {
+      setPlayingVideoTitle(item.title);
+      setPlayingVideoUrl(item.originalData.videoUrl);
+      setIsPlaying(true);
+    } else if (item.type === "episode") {
+      setPlayingVideoTitle(item.title);
+      setPlayingVideoUrl(item.originalData.videoUrl);
+      setIsPlaying(true);
+    }
   };
 
-  const closeVideo = () => setIsPlaying(false);
+  const closeVideo = () => {
+    setIsPlaying(false);
+    setPlayingVideoUrl(null);
+  };
 
   // ── Empty state (DB not seeded yet) ────────────────────────────────────────
-  if (!heroContent) {
+  if (!heroSeries) {
     return (
       <div className="min-h-screen bg-[#020617] text-white flex flex-col items-center justify-center gap-6 px-4 text-center">
         <div className="text-6xl">🎬</div>
@@ -86,40 +227,31 @@ export default function Index() {
       <Navbar onSearchClick={() => setIsSearchOpen(true)} />
 
       <Hero
-        series={heroContent}
-        onMoreInfo={handleSeriesClick}
+        series={heroSeries}
+        onMoreInfo={(s) => setSelectedSeries(s)}
         onPlay={() => {
-          setSelectedSeries(heroContent);
-          setPlayingEpisode(heroContent?.seasons?.[0]?.episodes?.[0] || null);
+          setSelectedSeries(heroSeries);
+          const firstEp = heroSeries?.seasons?.[0]?.episodes?.[0];
+          setPlayingVideoTitle(
+            firstEp
+              ? `${heroSeries.title} - ${firstEp.title}`
+              : heroSeries.title,
+          );
+          setPlayingVideoUrl(firstEp?.videoUrl || null);
           setIsPlaying(true);
         }}
       />
 
       <div className="pb-20 -mt-20 relative z-10 space-y-4 md:space-y-8">
-        <ContentRow
-          title="Trending Now"
-          series={trendingSeries}
-          onSeriesClick={handleSeriesClick}
-        />
-
-        <ContentRow
-          title="Epic Historical Dramas"
-          series={historySeries}
-          onSeriesClick={handleSeriesClick}
-          isPortrait
-        />
-
-        <ContentRow
-          title="Action Packed"
-          series={actionSeries}
-          onSeriesClick={handleSeriesClick}
-        />
-
-        <ContentRow
-          title="Critically Acclaimed Dramas"
-          series={dramaSeries}
-          onSeriesClick={handleSeriesClick}
-        />
+        {sections.map((section: any) => (
+          <ContentRow
+            key={section.id}
+            title={section.title}
+            items={section.contentItems as any}
+            onItemClick={handleItemClick}
+            isPortrait={section.isPortrait}
+          />
+        ))}
       </div>
 
       {/* Footer */}
@@ -175,22 +307,22 @@ export default function Index() {
           trivia={trivia}
           onClose={() => setSelectedSeries(null)}
           onPlay={(ep) => {
-            setPlayingEpisode(
-              ep || selectedSeries.seasons?.[0]?.episodes?.[0] || null,
+            const epToPlay = ep || selectedSeries.seasons?.[0]?.episodes?.[0];
+            setPlayingVideoTitle(
+              epToPlay
+                ? `${selectedSeries.title} - ${epToPlay.title}`
+                : selectedSeries.title,
             );
+            setPlayingVideoUrl(epToPlay?.videoUrl || null);
             setIsPlaying(true);
           }}
         />
       )}
 
-      {isPlaying && selectedSeries && (
+      {isPlaying && (
         <VideoPlayer
-          title={
-            playingEpisode
-              ? `${selectedSeries.title} - ${playingEpisode.title}`
-              : selectedSeries.title
-          }
-          videoUrl={playingEpisode?.videoUrl}
+          title={playingVideoTitle || "Video"}
+          videoUrl={playingVideoUrl || undefined}
           onClose={closeVideo}
         />
       )}
@@ -198,10 +330,10 @@ export default function Index() {
       <AISearch
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
-        catalog={catalog}
+        catalog={[]} // Will refactor search later if needed, passing empty array for now
         onSeriesClick={(s) => {
           setIsSearchOpen(false);
-          handleSeriesClick(s);
+          setSelectedSeries(s);
         }}
       />
     </div>

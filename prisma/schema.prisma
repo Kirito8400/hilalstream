@@ -52,6 +52,7 @@ model Movie {
   tags         MovieTag[]
   cast         MovieCast[]
   playlistItems PlaylistItem[]
+  sectionItems SectionItem[]
 }
 
 model MovieTag {
@@ -90,6 +91,7 @@ model Series {
   seasons      Season[]
   tags         SeriesTag[]
   cast         SeriesCast[]
+  sectionItems SectionItem[]
 }
 
 model SeriesTag {
@@ -129,6 +131,7 @@ model Episode {
   seasonId     Int
   season       Season   @relation(fields: [seasonId], references: [id], onDelete: Cascade)
   playlistItems PlaylistItem[]
+  sectionItems SectionItem[]
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -151,6 +154,33 @@ model PlaylistItem {
   episodeId  Int?
   playlist   Playlist  @relation(fields: [playlistId], references: [id], onDelete: Cascade)
   movie      Movie?    @relation(fields: [movieId], references: [id], onDelete: SetNull)
+  episode    Episode?  @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Sections (Homepage layout)
+// ─────────────────────────────────────────────────────────────────────────────
+model Section {
+  id          Int           @id @default(autoincrement())
+  title       String
+  order       Int           @default(0)
+  isPortrait  Boolean       @default(false)
+  published   Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  items       SectionItem[]
+}
+
+model SectionItem {
+  id         Int      @id @default(autoincrement())
+  order      Int      @default(0)
+  sectionId  Int
+  movieId    Int?
+  seriesId   Int?
+  episodeId  Int?
+  section    Section   @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  movie      Movie?    @relation(fields: [movieId], references: [id], onDelete: SetNull)
+  series     Series?   @relation(fields: [seriesId], references: [id], onDelete: SetNull)
   episode    Episode?  @relation(fields: [episodeId], references: [id], onDelete: SetNull)
 }
 

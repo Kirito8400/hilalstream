@@ -1,6 +1,13 @@
 import { json, redirect } from "@remix-run/node";
 import type { LoaderFunctionArgs, ActionFunctionArgs } from "@remix-run/node";
-import { Outlet, NavLink, Form, useLoaderData } from "@remix-run/react";
+import {
+  Link,
+  Outlet,
+  NavLink,
+  Form,
+  useLoaderData,
+  useLocation,
+} from "@remix-run/react";
 import { requireAdminUser, destroyAdminSession } from "~/utils/session.server";
 import {
   LayoutDashboard,
@@ -11,6 +18,7 @@ import {
   Menu,
   X,
   ChevronRight,
+  LayoutTemplate,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -27,6 +35,7 @@ const navItems = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/admin/movies", label: "Movies", icon: Film },
   { to: "/admin/series", label: "Series", icon: Tv },
+  { to: "/admin/sections", label: "Sections", icon: LayoutTemplate },
   { to: "/admin/playlists", label: "Playlists", icon: ListVideo },
 ];
 
