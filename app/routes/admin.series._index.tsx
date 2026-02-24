@@ -30,101 +30,116 @@ export default function AdminSeriesList() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-6 border-b border-white/10">
         <div>
-          <h1 className="text-2xl font-bold text-white">Series</h1>
-          <p className="text-slate-400 text-sm mt-1">
-            {series.length} series in library
+          <h1 className="text-3xl font-serif font-light text-white tracking-tight">
+            Series <span className="text-[#D4AF37]">Archive</span>
+          </h1>
+          <p className="text-[10px] text-neutral-500 uppercase tracking-[0.2em] mt-2 font-bold">
+            {series.length} Record{series.length !== 1 ? "s" : ""}
           </p>
         </div>
         <Link
           to="/admin/series/new"
-          className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-semibold px-4 py-2 rounded-lg text-sm transition"
+          className="group flex items-center gap-2 bg-white text-black font-bold px-6 py-3 hover:bg-[#D4AF37] transition-colors duration-300"
         >
-          <PlusCircle size={16} />
-          Add Series
+          <PlusCircle size={18} />
+          <span className="uppercase tracking-[0.1em] text-xs">New Series</span>
         </Link>
       </div>
 
       {series.length === 0 ? (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-16 text-center">
-          <Tv size={48} className="text-slate-700 mx-auto mb-4" />
-          <p className="text-slate-400 font-medium">No series yet</p>
+        <div className="border border-white/10 bg-[#050505] p-20 text-center flex flex-col items-center">
+          <Tv size={48} className="text-[#D4AF37] mb-6" strokeWidth={1} />
+          <p className="text-white text-lg font-serif font-light mb-2">
+            No Records Found
+          </p>
+          <p className="text-[10px] text-neutral-500 uppercase tracking-[0.2em] mb-8 font-bold">
+            Initiate the database by adding a new entry
+          </p>
           <Link
             to="/admin/series/new"
-            className="inline-flex items-center gap-2 mt-4 bg-amber-500 hover:bg-amber-400 text-black font-semibold px-4 py-2 rounded-lg text-sm transition"
+            className="group flex items-center gap-2 border border-white/20 text-white font-bold px-6 py-3 hover:border-white transition-colors duration-300"
           >
-            <PlusCircle size={16} /> Add Series
+            <PlusCircle size={18} />
+            <span className="uppercase tracking-[0.1em] text-xs">
+              Initialize
+            </span>
           </Link>
         </div>
       ) : (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="border-b border-slate-800">
-              <tr className="text-xs text-slate-500 uppercase">
-                <th className="text-left px-6 py-3">Series</th>
-                <th className="text-left px-6 py-3 hidden md:table-cell">
+        <div className="border border-white/10 bg-[#050505] overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-white/10">
+                <th className="px-6 py-4 text-[10px] uppercase font-bold text-neutral-500 tracking-[0.2em]">
+                  Title Sequence
+                </th>
+                <th className="px-6 py-4 hidden md:table-cell text-[10px] uppercase font-bold text-neutral-500 tracking-[0.2em]">
                   Year
                 </th>
-                <th className="text-left px-6 py-3 hidden md:table-cell">
+                <th className="px-6 py-4 hidden md:table-cell text-[10px] uppercase font-bold text-neutral-500 tracking-[0.2em]">
                   Seasons
                 </th>
-                <th className="text-left px-6 py-3 hidden lg:table-cell">
-                  Tags
+                <th className="px-6 py-4 hidden lg:table-cell text-[10px] uppercase font-bold text-neutral-500 tracking-[0.2em]">
+                  Identifiers
                 </th>
-                <th className="text-left px-6 py-3 hidden sm:table-cell">
+                <th className="px-6 py-4 hidden sm:table-cell text-[10px] uppercase font-bold text-neutral-500 tracking-[0.2em]">
                   Status
                 </th>
-                <th className="text-right px-6 py-3">Actions</th>
+                <th className="px-6 py-4 text-right text-[10px] uppercase font-bold text-neutral-500 tracking-[0.2em]">
+                  Actions
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y divide-white/5">
               {series.map((s) => (
                 <tr
                   key={s.id}
-                  className="hover:bg-slate-800/50 transition group"
+                  className="group hover:bg-white/5 transition-colors"
                 >
                   <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-8 rounded bg-slate-800 overflow-hidden flex-shrink-0">
+                    <div className="flex items-center gap-4">
+                      <div className="w-16 h-10 bg-[#111] overflow-hidden flex-shrink-0 border border-white/10 group-hover:border-white/30 transition-colors">
                         {s.thumbnailUrl ? (
                           <img
                             src={s.thumbnailUrl}
                             alt={s.title}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700"
                           />
                         ) : (
-                          <Tv
-                            size={16}
-                            className="m-auto mt-1.5 text-slate-600"
-                          />
+                          <div className="w-full h-full flex items-center justify-center">
+                            <Tv size={14} className="text-neutral-600" />
+                          </div>
                         )}
                       </div>
-                      <div>
-                        <div className="font-medium text-white">{s.title}</div>
-                        <div className="text-xs text-slate-500 hidden sm:block">
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-white truncate group-hover:text-[#D4AF37] transition-colors">
+                          {s.title}
+                        </div>
+                        <div className="text-[10px] text-neutral-500 uppercase tracking-widest mt-1 hidden sm:block">
                           {s.rating}
                         </div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-slate-400 hidden md:table-cell">
+                  <td className="px-6 py-4 text-xs text-neutral-400 hidden md:table-cell font-mono">
                     {s.year}
                   </td>
-                  <td className="px-6 py-4 text-slate-400 hidden md:table-cell">
+                  <td className="px-6 py-4 hidden md:table-cell">
                     <Link
                       to={`/admin/series/${s.id}/seasons`}
-                      className="hover:text-amber-500 transition underline"
+                      className="text-xs text-neutral-400 hover:text-[#D4AF37] transition-colors uppercase tracking-[0.15em] border-b border-transparent hover:border-[#D4AF37]"
                     >
-                      {s._count.seasons} seasons
+                      {s._count.seasons} SEASONS
                     </Link>
                   </td>
                   <td className="px-6 py-4 hidden lg:table-cell">
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-2">
                       {s.tags.slice(0, 3).map(({ tag }) => (
                         <span
                           key={tag.id}
-                          className="bg-slate-800 text-slate-300 text-xs px-2 py-0.5 rounded-full"
+                          className="border border-white/20 text-neutral-400 text-[10px] uppercase tracking-wider px-2 py-1"
                         >
                           {tag.name}
                         </span>
@@ -132,51 +147,52 @@ export default function AdminSeriesList() {
                     </div>
                   </td>
                   <td className="px-6 py-4 hidden sm:table-cell">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-3">
                       {s.published ? (
-                        <span className="flex items-center gap-1 text-xs text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full">
-                          <Eye size={10} /> Published
+                        <span className="flex items-center gap-1.5 text-[10px] text-white uppercase tracking-wider font-bold">
+                          <span className="w-1.5 h-1.5 rounded-full bg-green-500" />{" "}
+                          Live
                         </span>
                       ) : (
-                        <span className="flex items-center gap-1 text-xs text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full">
-                          <EyeOff size={10} /> Draft
+                        <span className="flex items-center gap-1.5 text-[10px] text-neutral-500 uppercase tracking-wider font-bold">
+                          <span className="w-1.5 h-1.5 rounded-full bg-neutral-600" />{" "}
+                          Draft
                         </span>
                       )}
                       {s.trending && (
-                        <span className="flex items-center gap-1 text-xs text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-full">
-                          <TrendingUp size={10} /> Trending
+                        <span className="flex items-center gap-1.5 text-[10px] text-[#D4AF37] uppercase tracking-wider font-bold border border-[#D4AF37]/30 px-2 py-1">
+                          <TrendingUp size={10} /> Hot
                         </span>
                       )}
                     </div>
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <div className="flex items-center justify-end gap-2">
+                    <div className="flex items-center justify-end gap-3 opacity-0 group-hover:opacity-100 transition-opacity translate-x-4 group-hover:translate-x-0 duration-300">
                       <Link
                         to={`/admin/series/${s.id}/seasons`}
-                        className="p-1.5 rounded hover:bg-slate-700 text-slate-400 hover:text-blue-400 transition text-xs hidden md:block"
-                        title="Manage Seasons"
+                        className="hidden md:inline-block text-[10px] text-neutral-400 hover:text-white uppercase font-bold tracking-[0.2em] transition-colors border border-transparent hover:border-white/20 px-3 py-1.5"
                       >
                         Seasons
                       </Link>
                       <Link
                         to={`/admin/series/${s.id}/edit`}
-                        className="p-1.5 rounded hover:bg-slate-700 text-slate-400 hover:text-amber-400 transition"
+                        className="text-[10px] text-neutral-400 hover:text-white uppercase font-bold tracking-[0.2em] transition-colors border border-transparent hover:border-white/20 px-3 py-1.5"
                       >
-                        <Pencil size={15} />
+                        Edit
                       </Link>
                       <Form
                         method="post"
                         action={`/admin/series/${s.id}/delete`}
                         onSubmit={(e) => {
-                          if (!confirm(`Delete "${s.title}"?`))
+                          if (!confirm(`Delete "${s.title}" permanently?`))
                             e.preventDefault();
                         }}
                       >
                         <button
                           type="submit"
-                          className="p-1.5 rounded hover:bg-rose-500/10 text-slate-400 hover:text-rose-400 transition"
+                          className="text-[10px] text-neutral-500 hover:text-red-500 uppercase font-bold tracking-[0.2em] transition-colors border border-transparent hover:border-red-500/20 px-3 py-1.5"
                         >
-                          <Trash2 size={15} />
+                          Delete
                         </button>
                       </Form>
                     </div>

@@ -45,59 +45,76 @@ export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#050d1a] text-white flex">
+    <div className="min-h-screen bg-black text-white flex selection:bg-[#D4AF37] selection:text-black font-sans">
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/60 z-20 lg:hidden"
+          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-full w-64 bg-slate-900 border-r border-slate-800 z-30 flex flex-col transition-transform duration-300
+        className={`fixed top-0 left-0 h-full w-72 bg-[#050505] border-r border-white/10 z-50 flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)]
           ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full"
-          } lg:translate-x-0 lg:static lg:z-auto`}
+          } lg:translate-x-0 lg:static lg:z-auto shrink-0`}
       >
         {/* Logo */}
-        <div className="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
+        <div className="px-8 py-8 border-b border-white/10 flex items-center justify-between">
           <div>
-            <span className="text-xl font-bold text-white">
-              Hilal<span className="text-amber-500">Admin</span>
+            <span className="text-2xl font-serif font-light text-white tracking-tight">
+              Hilal<span className="text-[#D4AF37]">Admin</span>
             </span>
-            <p className="text-xs text-slate-500 mt-0.5">Content Manager</p>
+            <p className="text-[10px] text-neutral-500 uppercase tracking-[0.2em] mt-2 font-bold">
+              Command Center
+            </p>
           </div>
           <button
-            className="lg:hidden text-slate-400 hover:text-white"
+            className="lg:hidden text-neutral-400 hover:text-white transition-colors"
             onClick={() => setSidebarOpen(false)}
           >
-            <X size={20} />
+            <X size={24} />
           </button>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <nav className="flex-1 px-4 py-8 space-y-2 overflow-y-auto w-full">
           {navItems.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition group
-                ${
-                  isActive
-                    ? "bg-amber-500 text-black"
-                    : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                `flex items-center gap-4 px-5 py-3.5 rounded-none text-sm font-medium transition-all duration-300 group relative overflow-hidden ${
+                  isActive ? "text-black" : "text-neutral-400 hover:text-white"
                 }`
               }
             >
               {({ isActive }) => (
                 <>
-                  <Icon size={18} />
-                  {label}
-                  {isActive && <ChevronRight size={14} className="ml-auto" />}
+                  {/* Background Fill for Active/Hover State */}
+                  <div
+                    className={`absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] origin-left ${
+                      isActive
+                        ? "bg-[#D4AF37] scale-x-100"
+                        : "bg-white/5 scale-x-0 group-hover:scale-x-100"
+                    }`}
+                  />
+                  <div className="relative z-10 flex items-center gap-4 w-full">
+                    <Icon
+                      size={18}
+                      strokeWidth={isActive ? 2 : 1.5}
+                      className={
+                        isActive ? "text-black" : "group-hover:text-white"
+                      }
+                    />
+                    <span className="tracking-wide">{label}</span>
+                    {isActive && (
+                      <ChevronRight size={14} className="ml-auto text-black" />
+                    )}
+                  </div>
                 </>
               )}
             </NavLink>
@@ -105,44 +122,69 @@ export default function AdminLayout() {
         </nav>
 
         {/* Logout */}
-        <div className="px-3 py-4 border-t border-slate-800">
+        <div className="p-4 border-t border-white/10">
           <Form method="post">
             <button
               type="submit"
-              className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:bg-red-500/10 hover:text-red-400 transition"
+              className="group relative flex w-full items-center justify-center gap-3 px-5 py-3.5 overflow-hidden transition-colors border border-white/10 hover:border-white/30"
             >
-              <LogOut size={18} />
-              Sign Out
+              <div className="absolute inset-0 bg-red-600/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
+              <LogOut
+                size={16}
+                className="relative z-10 text-neutral-400 group-hover:text-red-500 transition-colors"
+              />
+              <span className="relative z-10 text-xs font-bold uppercase tracking-[0.15em] text-neutral-400 group-hover:text-red-500 transition-colors">
+                Terminate Session
+              </span>
             </button>
           </Form>
         </div>
       </aside>
 
-      {/* Main */}
-      <div className="flex-1 flex flex-col min-w-0">
+      {/* Main Container */}
+      <div className="flex-1 flex flex-col min-w-0 bg-black">
         {/* Top bar */}
-        <header className="h-14 bg-slate-900/80 backdrop-blur-md border-b border-slate-800 flex items-center px-4 lg:px-6 gap-4 sticky top-0 z-10">
+        <header className="h-20 lg:h-24 bg-black/80 backdrop-blur-xl border-b border-white/10 flex items-center px-6 lg:px-12 gap-6 sticky top-0 z-10">
           <button
-            className="lg:hidden text-slate-400 hover:text-white"
+            className="lg:hidden text-neutral-400 hover:text-white transition-colors"
             onClick={() => setSidebarOpen(true)}
           >
-            <Menu size={22} />
+            <Menu size={24} />
           </button>
-          <span className="text-sm text-slate-400">
-            HilalStream Admin Panel
-          </span>
+
+          <div className="hidden md:flex flex-col">
+            <span className="text-[#D4AF37] text-[10px] uppercase tracking-[0.2em] font-bold">
+              System Status Online
+            </span>
+            <span className="text-sm font-light text-neutral-400 mt-1 tracking-wide">
+              Global Platform Controls
+            </span>
+          </div>
+
           <a
             href="/"
             target="_blank"
             rel="noreferrer"
-            className="ml-auto text-xs text-slate-500 hover:text-amber-500 transition"
+            className="ml-auto group flex items-center gap-2 border border-white/20 px-5 py-2.5 hover:border-white transition-colors duration-300"
           >
-            View Site →
+            <span className="text-xs uppercase tracking-[0.2em] font-bold text-neutral-300 group-hover:text-white transition-colors">
+              Access Live Site
+            </span>
+            <ChevronRight
+              size={14}
+              className="text-neutral-500 group-hover:text-white transition-colors"
+            />
           </a>
         </header>
 
-        <main className="flex-1 p-4 lg:p-8 overflow-auto">
-          <Outlet />
+        {/* Main Content Area */}
+        <main className="flex-1 p-6 lg:p-12 overflow-auto relative">
+          {/* Subtle Background Glow */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-96 bg-[#D4AF37]/5 blur-[120px] pointer-events-none rounded-full" />
+
+          <div className="relative z-10 max-w-7xl mx-auto">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

@@ -36,6 +36,36 @@ export function Field({
   );
 }
 
+export function FileInput({
+  label,
+  name,
+  required,
+  accept,
+  hint,
+}: {
+  label: string;
+  name: string;
+  required?: boolean;
+  accept?: string;
+  hint?: string;
+}) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-slate-300 mb-1.5">
+        {label} {required && <span className="text-rose-400">*</span>}
+      </label>
+      <input
+        type="file"
+        name={name}
+        required={required}
+        accept={accept}
+        className="w-full bg-slate-800 border border-slate-700 text-white rounded-lg px-4 py-2 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-amber-500 file:text-black hover:file:bg-amber-400 focus:outline-none focus:border-amber-500 transition cursor-pointer"
+      />
+      {hint && <p className="text-xs text-slate-500 mt-1">{hint}</p>}
+    </div>
+  );
+}
+
 interface TextAreaProps {
   label: string;
   name: string;

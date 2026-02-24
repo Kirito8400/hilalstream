@@ -8,10 +8,12 @@ import {
   TextArea,
   Select,
   Checkbox,
+  FileInput,
   ratingOptions,
   currentYear,
 } from "~/components/admin/FormFields";
 import { ArrowLeft, Save } from "lucide-react";
+import { processFormData, getUploadedFilePath } from "~/utils/upload.server";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   await requireAdminUser(request);
@@ -30,13 +32,21 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 export async function action({ request, params }: ActionFunctionArgs) {
   await requireAdminUser(request);
   const id = parseInt(params.id!, 10);
-  const formData = await request.formData();
+  const formData = await processFormData(request);
 
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
-  const thumbnailUrl = String(formData.get("thumbnailUrl") ?? "");
-  const posterUrl = String(formData.get("posterUrl") ?? "");
-  const heroImageUrl = String(formData.get("heroImageUrl") ?? "");
+
+  // Try to get uploaded file first, otherwise fallback to URL input
+  const thumbnailFile = getUploadedFilePath(formData, "thumbnailFile");
+  const posterFile = getUploadedFilePath(formData, "posterFile");
+  const heroImageFile = getUploadedFilePath(formData, "heroImageFile");
+
+  const thumbnailUrl =
+    thumbnailFile || String(formData.get("thumbnailUrl") ?? "");
+  const posterUrl = posterFile || String(formData.get("posterUrl") ?? "");
+  const heroImageUrl =
+    heroImageFile || String(formData.get("heroImageUrl") ?? "");
   const rating = String(formData.get("rating") ?? "TV-PG");
   const year = parseInt(String(formData.get("year") ?? currentYear), 10);
   const matchScore = parseInt(String(formData.get("matchScore") ?? "80"), 10);
@@ -127,7 +137,7 @@ export default function AdminSeriesEdit() {
         </div>
       )}
 
-      <Form method="post" className="space-y-6">
+      <Form method="post" className="space-y-6" encType="multipart/form-data">
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5">
           <h2 className="font-semibold text-white border-b border-slate-800 pb-3">
             Basic Info
@@ -169,23 +179,47 @@ export default function AdminSeriesEdit() {
 
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5">
           <h2 className="font-semibold text-white border-b border-slate-800 pb-3">
-            Media URLs
+            Media URLs & Uploads
           </h2>
-          <Field
-            label="Thumbnail URL"
-            name="thumbnailUrl"
-            defaultValue={series.thumbnailUrl}
-          />
-          <Field
-            label="Poster URL"
-            name="posterUrl"
-            defaultValue={series.posterUrl}
-          />
-          <Field
-            label="Hero Image URL"
-            name="heroImageUrl"
-            defaultValue={series.heroImageUrl}
-          />
+          <div className="space-y-3">
+            <FileInput
+              label="Upload Thumbnail"
+              name="thumbnailFile"
+              accept="image/*"
+              hint="16:9 ratio (600×340px recommended). Overrides URL below if selected."
+            />
+            <Field
+              label="Or enter Thumbnail URL"
+              name="thumbnailUrl"
+              defaultValue={series.thumbnailUrl}
+            />
+          </div>
+          <div className="space-y-3">
+            <FileInput
+              label="Upload Poster"
+              name="posterFile"
+              accept="image/*"
+              hint="Vertical poster (300×450px recommended). Overrides URL below if selected."
+            />
+            <Field
+              label="Or enter Poster URL"
+              name="posterUrl"
+              defaultValue={series.posterUrl}
+            />
+          </div>
+          <div className="space-y-3">
+            <FileInput
+              label="Upload Hero Image"
+              name="heroImageFile"
+              accept="image/*"
+              hint="Wide banner (1920×1080px recommended). Overrides URL below if selected."
+            />
+            <Field
+              label="Or enter Hero Image URL"
+              name="heroImageUrl"
+              defaultValue={series.heroImageUrl}
+            />
+          </div>
         </div>
 
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5">

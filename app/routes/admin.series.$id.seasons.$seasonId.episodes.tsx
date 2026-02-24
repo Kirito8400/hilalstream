@@ -5,6 +5,8 @@ import { requireAdminUser } from "~/utils/session.server";
 import { prisma } from "~/db.server";
 import { ArrowLeft, PlusCircle, Trash2, Pencil } from "lucide-react";
 import { useState } from "react";
+import { processFormData, getUploadedFilePath } from "~/utils/upload.server";
+import { FileInput } from "~/components/admin/FormFields";
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
   await requireAdminUser(request);
@@ -30,17 +32,21 @@ export async function action({ request, params }: ActionFunctionArgs) {
   await requireAdminUser(request);
   const seriesId = parseInt(params.id!, 10);
   const seasonId = parseInt(params.seasonId!, 10);
-  const formData = await request.formData();
+  const formData = await processFormData(request);
   const intent = String(formData.get("intent"));
 
   if (intent === "addEpisode") {
     const existingCount = await prisma.episode.count({ where: { seasonId } });
+    const thumbnailFile = getUploadedFilePath(formData, "thumbnailFile");
+    const thumbnailUrl =
+      thumbnailFile || String(formData.get("thumbnailUrl") ?? "");
+
     await prisma.episode.create({
       data: {
         seasonId,
         title: String(formData.get("title") ?? `Episode ${existingCount + 1}`),
         description: String(formData.get("description") ?? ""),
-        thumbnailUrl: String(formData.get("thumbnailUrl") ?? ""),
+        thumbnailUrl: thumbnailUrl,
         videoUrl: String(formData.get("videoUrl") ?? ""),
         duration: String(formData.get("duration") ?? "45m"),
         order: existingCount,
@@ -55,12 +61,16 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
   if (intent === "editEpisode") {
     const episodeId = parseInt(String(formData.get("episodeId")), 10);
+    const thumbnailFile = getUploadedFilePath(formData, "thumbnailFile");
+    const thumbnailUrl =
+      thumbnailFile || String(formData.get("thumbnailUrl") ?? "");
+
     await prisma.episode.update({
       where: { id: episodeId },
       data: {
         title: String(formData.get("title") ?? ""),
         description: String(formData.get("description") ?? ""),
-        thumbnailUrl: String(formData.get("thumbnailUrl") ?? ""),
+        thumbnailUrl: thumbnailUrl,
         videoUrl: String(formData.get("videoUrl") ?? ""),
         duration: String(formData.get("duration") ?? "45m"),
       },
@@ -107,6 +117,7 @@ export default function AdminSeasonEpisodes() {
           <Form
             method="post"
             className="space-y-4"
+            encType="multipart/form-data"
             onSubmit={() => setAddingNew(false)}
           >
             <input type="hidden" name="intent" value="addEpisode" />
@@ -144,15 +155,23 @@ export default function AdminSeasonEpisodes() {
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs text-slate-400 mb-1">
-                  Thumbnail URL
-                </label>
-                <input
-                  name="thumbnailUrl"
-                  placeholder="https://..."
-                  className="w-full bg-slate-800 border border-slate-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+              <div className="space-y-3">
+                <FileInput
+                  label="Upload Thumbnail"
+                  name="thumbnailFile"
+                  accept="image/*"
+                  hint="Optional. Overrides URL."
                 />
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">
+                    Or enter Thumbnail URL
+                  </label>
+                  <input
+                    name="thumbnailUrl"
+                    placeholder="https://..."
+                    className="w-full bg-slate-800 border border-slate-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                  />
+                </div>
               </div>
               <div>
                 <label className="block text-xs text-slate-400 mb-1">
@@ -203,6 +222,7 @@ export default function AdminSeasonEpisodes() {
                   <Form
                     method="post"
                     className="space-y-4"
+                    encType="multipart/form-data"
                     onSubmit={() => setEditingId(null)}
                   >
                     <input type="hidden" name="intent" value="editEpisode" />
@@ -242,15 +262,23 @@ export default function AdminSeasonEpisodes() {
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs text-slate-400 mb-1">
-                          Thumbnail URL
-                        </label>
-                        <input
-                          name="thumbnailUrl"
-                          defaultValue={ep.thumbnailUrl}
-                          className="w-full bg-slate-800 border border-slate-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                      <div className="space-y-3">
+                        <FileInput
+                          label="Upload Thumbnail"
+                          name="thumbnailFile"
+                          accept="image/*"
+                          hint="Optional. Overrides URL."
                         />
+                        <div>
+                          <label className="block text-xs text-slate-400 mb-1">
+                            Or enter Thumbnail URL
+                          </label>
+                          <input
+                            name="thumbnailUrl"
+                            defaultValue={ep.thumbnailUrl}
+                            className="w-full bg-slate-800 border border-slate-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                          />
+                        </div>
                       </div>
                       <div>
                         <label className="block text-xs text-slate-400 mb-1">

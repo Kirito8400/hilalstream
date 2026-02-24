@@ -121,108 +121,124 @@ export default function AdminDashboard() {
   ];
 
   const colorMap: Record<string, string> = {
-    amber: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-    blue: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-    green: "bg-green-500/10 text-green-400 border-green-500/20",
-    purple: "bg-purple-500/10 text-purple-400 border-purple-500/20",
-    teal: "bg-teal-500/10 text-teal-400 border-teal-500/20",
-    rose: "bg-rose-500/10 text-rose-400 border-rose-500/20",
-    pink: "bg-pink-500/10 text-pink-400 border-pink-500/20",
+    amber: "text-[#D4AF37]",
+    blue: "text-white",
+    green: "text-white",
+    purple: "text-[#D4AF37]",
+    teal: "text-white",
+    rose: "text-[#D4AF37]",
+    pink: "text-white",
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-12 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
         <div>
-          <h1 className="text-2xl font-bold text-white">Dashboard</h1>
-          <p className="text-slate-400 text-sm mt-1">
-            Overview of your content library
+          <h1 className="text-4xl md:text-5xl font-serif font-light text-white tracking-tight">
+            System <span className="text-[#D4AF37]">Overview</span>
+          </h1>
+          <p className="text-sm font-light text-neutral-400 mt-2 tracking-wide uppercase">
+            Platform Content Analytics
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex gap-4">
           <Link
             to="/admin/movies/new"
-            className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-semibold px-4 py-2 rounded-lg text-sm transition"
+            className="group flex items-center gap-2 bg-white text-black font-bold px-6 py-3 hover:bg-[#D4AF37] transition-colors duration-300"
           >
-            <PlusCircle size={16} />
-            Add Movie
+            <PlusCircle size={18} />
+            <span className="uppercase tracking-[0.1em] text-xs">
+              New Movie
+            </span>
           </Link>
           <Link
             to="/admin/series/new"
-            className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-white font-semibold px-4 py-2 rounded-lg text-sm transition"
+            className="group flex items-center gap-2 border border-white/20 text-white font-bold px-6 py-3 hover:border-white transition-colors duration-300"
           >
-            <PlusCircle size={16} />
-            Add Series
+            <PlusCircle size={18} />
+            <span className="uppercase tracking-[0.1em] text-xs">
+              New Series
+            </span>
           </Link>
         </div>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4">
         {stats.map(({ label, value, icon: Icon, color, href }) => (
           <Link
             key={label}
             to={href}
-            className="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition group"
+            className="group relative bg-[#050505] border border-white/10 p-6 flex flex-col items-center justify-center text-center overflow-hidden hover:border-white/30 transition-colors duration-500"
           >
             <div
-              className={`w-10 h-10 rounded-lg border flex items-center justify-center mb-3 ${colorMap[color]}`}
+              className={`mb-4 relative z-10 transition-transform duration-500 group-hover:scale-110 group-hover:-translate-y-1 ${colorMap[color]}`}
             >
-              <Icon size={20} />
+              <Icon size={24} strokeWidth={1.5} />
             </div>
-            <div className="text-2xl font-bold text-white">{value}</div>
-            <div className="text-sm text-slate-400 mt-0.5">{label}</div>
+            <div className="text-4xl font-serif font-light text-white relative z-10">
+              {value}
+            </div>
+            <div className="text-[10px] text-neutral-500 uppercase tracking-[0.2em] mt-2 font-bold relative z-10">
+              {label}
+            </div>
+            <div className="absolute inset-0 bg-gradient-to-t from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
           </Link>
         ))}
       </div>
 
       {/* Recent Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Recent Movies */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold text-white flex items-center gap-2">
-              <Film size={16} className="text-amber-500" />
+        <div className="border border-white/10 bg-[#050505]">
+          <div className="flex items-center justify-between p-6 border-b border-white/10">
+            <h2 className="text-sm font-bold text-white uppercase tracking-[0.15em] flex items-center gap-3">
+              <Film size={16} className="text-[#D4AF37]" />
               Recent Movies
             </h2>
             <Link
               to="/admin/movies"
-              className="text-xs text-amber-500 hover:underline"
+              className="text-[10px] text-neutral-500 uppercase tracking-[0.2em] font-bold hover:text-white transition-colors"
             >
-              View all →
+              View All
             </Link>
           </div>
           {recentMovies.length === 0 ? (
-            <div className="text-slate-500 text-sm py-4 text-center">
-              No movies yet.
+            <div className="text-neutral-500 text-sm py-12 text-center uppercase tracking-widest font-light">
+              No intelligence found
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="divide-y divide-white/5">
               {recentMovies.map((m: any) => (
-                <div key={m.id} className="flex items-center gap-3 group">
-                  <div className="w-10 h-10 rounded bg-slate-800 overflow-hidden flex-shrink-0">
+                <div
+                  key={m.id}
+                  className="flex items-center gap-4 p-4 group hover:bg-white/5 transition-colors"
+                >
+                  <div className="w-12 h-16 bg-[#111] shrink-0 border border-white/10 relative overflow-hidden group-hover:border-white/30 transition-colors">
                     {m.thumbnailUrl ? (
                       <img
                         src={m.thumbnailUrl}
                         alt={m.title}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover scale-100 group-hover:scale-105 transition-transform duration-700"
                       />
                     ) : (
-                      <Film size={20} className="m-2 text-slate-600" />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <Film size={16} className="text-neutral-600" />
+                      </div>
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium text-white truncate">
+                    <div className="text-sm font-bold text-white truncate group-hover:text-[#D4AF37] transition-colors">
                       {m.title}
                     </div>
-                    <div className="text-xs text-slate-500">
-                      {m.year} · {m.rating}
+                    <div className="text-xs text-neutral-500 uppercase tracking-widest mt-1">
+                      {m.year} // {m.rating}
                     </div>
                   </div>
                   <Link
                     to={`/admin/movies/${m.id}/edit`}
-                    className="text-xs text-slate-500 hover:text-amber-500 opacity-0 group-hover:opacity-100 transition"
+                    className="text-[10px] text-neutral-500 uppercase font-bold tracking-[0.2em] px-4 py-2 border border-white/10 hover:border-white hover:text-white transition-all opacity-0 group-hover:opacity-100 translate-x-4 group-hover:translate-x-0 duration-300"
                   >
                     Edit
                   </Link>
@@ -233,49 +249,54 @@ export default function AdminDashboard() {
         </div>
 
         {/* Recent Series */}
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold text-white flex items-center gap-2">
-              <Tv size={16} className="text-blue-400" />
+        <div className="border border-white/10 bg-[#050505]">
+          <div className="flex items-center justify-between p-6 border-b border-white/10">
+            <h2 className="text-sm font-bold text-white uppercase tracking-[0.15em] flex items-center gap-3">
+              <Tv size={16} className="text-white" />
               Recent Series
             </h2>
             <Link
               to="/admin/series"
-              className="text-xs text-amber-500 hover:underline"
+              className="text-[10px] text-neutral-500 uppercase tracking-[0.2em] font-bold hover:text-white transition-colors"
             >
-              View all →
+              View All
             </Link>
           </div>
           {recentSeries.length === 0 ? (
-            <div className="text-slate-500 text-sm py-4 text-center">
-              No series yet.
+            <div className="text-neutral-500 text-sm py-12 text-center uppercase tracking-widest font-light">
+              No intelligence found
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="divide-y divide-white/5">
               {recentSeries.map((s: any) => (
-                <div key={s.id} className="flex items-center gap-3 group">
-                  <div className="w-10 h-10 rounded bg-slate-800 overflow-hidden flex-shrink-0">
+                <div
+                  key={s.id}
+                  className="flex items-center gap-4 p-4 group hover:bg-white/5 transition-colors"
+                >
+                  <div className="w-12 h-16 bg-[#111] shrink-0 border border-white/10 relative overflow-hidden group-hover:border-white/30 transition-colors">
                     {s.thumbnailUrl ? (
                       <img
                         src={s.thumbnailUrl}
                         alt={s.title}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover scale-100 group-hover:scale-105 transition-transform duration-700"
                       />
                     ) : (
-                      <Tv size={20} className="m-2 text-slate-600" />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <Tv size={16} className="text-neutral-600" />
+                      </div>
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium text-white truncate">
+                    <div className="text-sm font-bold text-white truncate group-hover:text-[#D4AF37] transition-colors">
                       {s.title}
                     </div>
-                    <div className="text-xs text-slate-500">
-                      {s.year} · {s.rating}
+                    <div className="text-xs text-neutral-500 uppercase tracking-widest mt-1">
+                      {s.year} // {s.rating}
                     </div>
                   </div>
                   <Link
                     to={`/admin/series/${s.id}/edit`}
-                    className="text-xs text-slate-500 hover:text-amber-500 opacity-0 group-hover:opacity-100 transition"
+                    className="text-[10px] text-neutral-500 uppercase font-bold tracking-[0.2em] px-4 py-2 border border-white/10 hover:border-white hover:text-white transition-all opacity-0 group-hover:opacity-100 translate-x-4 group-hover:translate-x-0 duration-300"
                   >
                     Edit
                   </Link>
