@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useRouteLoaderData } from "@remix-run/react";
 import { Search, Bell, User as UserIcon } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface NavbarProps {
   onSearchClick: () => void;
@@ -18,87 +19,131 @@ export default function Navbar({ onSearchClick }: NavbarProps) {
   }, []);
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 px-4 md:px-12 py-4 flex items-center justify-between ${
+    <motion.nav
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-700 px-6 md:px-16 py-5 flex items-center justify-between font-sans ${
         isScrolled
-          ? "bg-[#020617]/90 backdrop-blur-md shadow-lg"
-          : "bg-gradient-to-b from-black/80 to-transparent"
+          ? "bg-black/80 backdrop-blur-xl border-b border-white/5"
+          : "bg-gradient-to-b from-black/90 via-black/50 to-transparent"
       }`}
     >
-      <div className="flex items-center gap-8">
+      <div className="flex items-center gap-12">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-1 cursor-pointer group">
-          <div className="w-8 h-8 rounded-full border-2 border-amber-500 flex items-center justify-center">
-            <div className="w-3 h-3 bg-amber-500 rotate-45 group-hover:rotate-90 transition-transform duration-500"></div>
+        <Link
+          to="/"
+          className="flex items-center gap-3 cursor-pointer group outline-none"
+        >
+          <div className="w-10 h-10 rounded-full border border-[#D4AF37]/30 flex items-center justify-center bg-black/50 shadow-[0_0_15px_rgba(212,175,55,0.05)] relative overflow-hidden transition-all duration-500 group-hover:border-[#D4AF37]/60 group-hover:shadow-[0_0_20px_rgba(212,175,55,0.2)]">
+            <div className="absolute inset-0 bg-gradient-to-br from-[#BF953F] via-[#FCF6BA] to-[#B38728] opacity-10" />
+            <div className="w-3.5 h-3.5 bg-gradient-to-r from-[#BF953F] to-[#B38728] rotate-45 group-hover:rotate-180 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]" />
           </div>
-          <span className="text-2xl font-bold tracking-tighter text-white">
-            Hilal<span className="text-amber-500">Stream</span>
+          <span className="text-2xl font-extrabold tracking-tighter uppercase text-white transition-opacity group-hover:opacity-90">
+            Hilal
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#BF953F] via-[#FCF6BA] to-[#B38728]">
+              Stream
+            </span>
           </span>
         </Link>
 
         {/* Desktop Links */}
-        <ul className="hidden md:flex gap-6 text-sm font-medium text-gray-300">
+        <ul className="hidden lg:flex items-center gap-8 text-[11px] uppercase tracking-[0.2em] font-medium text-neutral-400">
           <li>
-            <Link to="/" className="text-white hover:text-amber-500 transition">
+            <Link
+              to="/"
+              className="relative text-white hover:text-white transition-colors duration-300 pb-1 group"
+            >
               Home
+              <span className="absolute bottom-0 left-0 w-full h-[1px] bg-[#D4AF37]" />
             </Link>
           </li>
-          <li className="hover:text-amber-500 cursor-pointer transition">
-            Series
+          <li>
+            <Link
+              to="/series"
+              className="relative hover:text-white transition-colors duration-300 pb-1 group"
+            >
+              Series
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-[#D4AF37] transition-all duration-300 group-hover:w-full" />
+            </Link>
           </li>
-          <li className="hover:text-amber-500 cursor-pointer transition">
-            Movies
+          <li>
+            <Link
+              to="/movies"
+              className="relative hover:text-white transition-colors duration-300 pb-1 group"
+            >
+              Movies
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-[#D4AF37] transition-all duration-300 group-hover:w-full" />
+            </Link>
           </li>
-          <li className="hover:text-amber-500 cursor-pointer transition">
-            New &amp; Popular
+          <li>
+            <span className="relative hover:text-white transition-colors duration-300 pb-1 group cursor-pointer">
+              New &amp; Popular
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-[#D4AF37] transition-all duration-300 group-hover:w-full" />
+            </span>
           </li>
-          <li className="hover:text-amber-500 cursor-pointer transition">
-            My List
+          <li>
+            <span className="relative hover:text-white transition-colors duration-300 pb-1 group cursor-pointer">
+              My List
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-[#D4AF37] transition-all duration-300 group-hover:w-full" />
+            </span>
           </li>
         </ul>
       </div>
 
-      <div className="flex items-center gap-4 text-white">
+      <div className="flex items-center gap-6">
         {/* Search Trigger */}
         <button
           onClick={onSearchClick}
-          className="flex items-center gap-2 bg-slate-800/60 hover:bg-slate-700/80 px-4 py-1.5 rounded-full border border-slate-600 hover:border-amber-500/50 transition-all group"
+          className="flex items-center gap-3 bg-white/5 hover:bg-white/10 px-5 py-2 rounded-full border border-white/10 hover:border-[#D4AF37]/50 transition-all duration-300 group outline-none"
         >
           <Search
             size={16}
-            className="text-slate-300 group-hover:text-amber-500 transition-colors"
+            className="text-neutral-400 group-hover:text-[#D4AF37] transition-colors duration-300"
           />
-          <span className="text-xs font-semibold text-gray-300 group-hover:text-white hidden md:inline">
+          <span className="text-[10px] uppercase tracking-[0.15em] font-medium text-neutral-400 group-hover:text-white transition-colors duration-300 hidden md:inline">
             Search
           </span>
         </button>
 
         {user ? (
-          <>
-            <button className="hover:text-amber-500 transition hidden md:block">
-              <Bell size={20} />
+          <div className="flex items-center gap-5">
+            <button className="text-neutral-400 hover:text-white transition-colors duration-300 hidden md:block outline-none relative group">
+              <Bell
+                size={20}
+                className="group-hover:text-[#D4AF37] transition-colors"
+              />
+              {/* Optional unread indicator dot */}
+              <span className="absolute top-0 right-0 w-2 h-2 bg-[#D4AF37] rounded-full border border-black shadow-[0_0_5px_rgba(212,175,55,0.5)]"></span>
             </button>
             <Link
               to="/profile"
-              className="flex items-center gap-2 cursor-pointer group relative"
+              className="flex items-center gap-3 cursor-pointer group outline-none"
             >
-              <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center border border-transparent group-hover:border-amber-500 transition text-slate-300 group-hover:text-amber-500">
-                <UserIcon size={18} />
+              <div className="w-10 h-10 rounded-full bg-neutral-900 flex items-center justify-center border border-white/10 group-hover:border-[#D4AF37]/50 transition-all duration-300 relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-r from-[#BF953F] via-[#FCF6BA] to-[#B38728] opacity-0 group-hover:opacity-10 transition-opacity duration-300" />
+                <UserIcon
+                  size={18}
+                  className="text-neutral-400 group-hover:text-[#D4AF37] transition-colors duration-300 relative z-10"
+                />
               </div>
-              <span className="text-sm font-medium hidden md:block">
+              <span className="text-[11px] uppercase tracking-[0.15em] font-medium text-neutral-300 group-hover:text-white transition-colors duration-300 hidden md:block">
                 {user.name.split(" ")[0]}
               </span>
             </Link>
-          </>
+          </div>
         ) : (
           <Link
             to="/login"
-            className="bg-amber-500 hover:bg-amber-600 text-black px-4 py-1.5 rounded-full text-sm font-bold transition shadow-[0_0_10px_rgba(251,191,36,0.3)]"
+            className="relative group overflow-hidden bg-white text-black px-6 py-2.5 rounded-none font-bold text-[10px] uppercase tracking-[0.2em] transition-all duration-500 hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] outline-none"
           >
-            Sign In
+            <div className="absolute inset-0 bg-gradient-to-r from-[#BF953F] via-[#FCF6BA] to-[#B38728] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <span className="relative z-10 transition-colors duration-500">
+              Sign In
+            </span>
           </Link>
         )}
       </div>
-    </nav>
+    </motion.nav>
   );
 }

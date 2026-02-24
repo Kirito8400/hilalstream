@@ -31,15 +31,18 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="bg-[#020617]">
+    <html
+      lang="en"
+      className="bg-black text-white selection:bg-[#D4AF37] selection:text-black font-sans"
+    >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>HilalStream</title>
+        <title>HilalStream | Premiere</title>
         <Meta />
         <Links />
       </head>
-      <body>
+      <body className="antialiased min-h-screen flex flex-col">
         {children}
         <ScrollRestoration />
         <Scripts />

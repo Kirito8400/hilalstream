@@ -181,7 +181,7 @@ export default function Index() {
   }
 
   return (
-    <div className="min-h-screen bg-[#020617] text-white selection:bg-amber-500/30">
+    <div className="min-h-screen bg-black text-white selection:bg-[#D4AF37] selection:text-black">
       <Navbar onSearchClick={() => setIsSearchOpen(true)} />
 
       <Hero
@@ -221,48 +221,125 @@ export default function Index() {
       </div>
 
       {/* Footer */}
-      <footer className="bg-black/50 py-12 px-4 md:px-12 text-center md:text-left border-t border-slate-900">
-        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+      <footer className="bg-black pt-24 pb-12 px-6 md:px-16 border-t border-white/5 font-sans mt-20 relative overflow-hidden">
+        {/* Subtle ambient glow in footer */}
+        <div className="absolute right-0 bottom-0 w-[500px] h-[500px] bg-[#D4AF37]/5 blur-[100px] rounded-full pointer-events-none translate-x-1/2 translate-y-1/2" />
+
+        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-12 mb-16 relative z-10">
           <div>
-            <h4 className="font-bold text-gray-400 mb-4">Navigation</h4>
-            <ul className="space-y-2 text-sm text-gray-500">
-              <li className="hover:underline cursor-pointer">Home</li>
-              <li className="hover:underline cursor-pointer">Series</li>
-              <li className="hover:underline cursor-pointer">Movies</li>
-              <li className="hover:underline cursor-pointer">New Releases</li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-bold text-gray-400 mb-4">Support</h4>
-            <ul className="space-y-2 text-sm text-gray-500">
-              <li className="hover:underline cursor-pointer">Help Center</li>
-              <li className="hover:underline cursor-pointer">
-                Terms of Service
+            <h4 className="font-serif font-light tracking-widest text-[#D4AF37] mb-6 uppercase text-xs">
+              Explore
+            </h4>
+            <ul className="space-y-4 text-[11px] font-medium tracking-[0.1em] text-neutral-500 uppercase">
+              <li>
+                <span className="hover:text-white transition-colors cursor-pointer group relative">
+                  Home
+                  <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white transition-all duration-300 group-hover:w-full" />
+                </span>
               </li>
-              <li className="hover:underline cursor-pointer">Privacy Policy</li>
-              <li className="hover:underline cursor-pointer">Contact Us</li>
+              <li>
+                <span className="hover:text-white transition-colors cursor-pointer group relative">
+                  Series
+                  <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white transition-all duration-300 group-hover:w-full" />
+                </span>
+              </li>
+              <li>
+                <span className="hover:text-white transition-colors cursor-pointer group relative">
+                  Movies
+                  <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white transition-all duration-300 group-hover:w-full" />
+                </span>
+              </li>
+              <li>
+                <span className="hover:text-white transition-colors cursor-pointer group relative">
+                  Premiere
+                  <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white transition-all duration-300 group-hover:w-full" />
+                </span>
+              </li>
             </ul>
           </div>
           <div>
-            <h4 className="font-bold text-gray-400 mb-4">Connect</h4>
-            <ul className="space-y-2 text-sm text-gray-500">
-              <li className="hover:underline cursor-pointer">Facebook</li>
-              <li className="hover:underline cursor-pointer">Instagram</li>
-              <li className="hover:underline cursor-pointer">Twitter</li>
-              <li className="hover:underline cursor-pointer">YouTube</li>
+            <h4 className="font-serif font-light tracking-widest text-[#D4AF37] mb-6 uppercase text-xs">
+              Client Services
+            </h4>
+            <ul className="space-y-4 text-[11px] font-medium tracking-[0.1em] text-neutral-500 uppercase">
+              <li>
+                <span className="hover:text-white transition-colors cursor-pointer group relative">
+                  Support
+                  <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white transition-all duration-300 group-hover:w-full" />
+                </span>
+              </li>
+              <li>
+                <span className="hover:text-white transition-colors cursor-pointer group relative">
+                  Terms &amp; Conditions
+                  <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white transition-all duration-300 group-hover:w-full" />
+                </span>
+              </li>
+              <li>
+                <span className="hover:text-white transition-colors cursor-pointer group relative">
+                  Privacy Policy
+                  <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white transition-all duration-300 group-hover:w-full" />
+                </span>
+              </li>
+              <li>
+                <span className="hover:text-white transition-colors cursor-pointer group relative">
+                  Contact
+                  <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white transition-all duration-300 group-hover:w-full" />
+                </span>
+              </li>
             </ul>
           </div>
           <div>
-            <h4 className="font-bold text-gray-400 mb-4">HilalStream</h4>
-            <p className="text-sm text-gray-600">
-              The best in Arabic and Turkish drama streaming, bringing stories
-              of heritage and heroism to your screen.
+            <h4 className="font-serif font-light tracking-widest text-[#D4AF37] mb-6 uppercase text-xs">
+              Social
+            </h4>
+            <ul className="space-y-4 text-[11px] font-medium tracking-[0.1em] text-neutral-500 uppercase">
+              <li>
+                <span className="hover:text-white transition-colors cursor-pointer group relative">
+                  Instagram
+                  <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white transition-all duration-300 group-hover:w-full" />
+                </span>
+              </li>
+              <li>
+                <span className="hover:text-white transition-colors cursor-pointer group relative">
+                  Twitter/X
+                  <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white transition-all duration-300 group-hover:w-full" />
+                </span>
+              </li>
+              <li>
+                <span className="hover:text-white transition-colors cursor-pointer group relative">
+                  YouTube
+                  <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-white transition-all duration-300 group-hover:w-full" />
+                </span>
+              </li>
+            </ul>
+          </div>
+          <div className="col-span-2 md:col-span-1 border-l border-white/5 md:pl-8">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-8 h-8 rounded-full border border-[#D4AF37]/50 flex items-center justify-center bg-black">
+                <div className="w-2.5 h-2.5 bg-gradient-to-r from-[#BF953F] to-[#B38728] rotate-45" />
+              </div>
+              <span className="text-xl font-bold tracking-tighter uppercase text-white">
+                Hilal
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#BF953F] to-[#B38728]">
+                  Stream
+                </span>
+              </span>
+            </div>
+            <p className="text-[11px] leading-loose text-neutral-500 font-light uppercase tracking-wider max-w-[250px]">
+              The premiere destination for cinematic excellence. Uncompromising
+              quality.
             </p>
           </div>
         </div>
-        <div className="text-gray-600 text-sm flex flex-col md:flex-row justify-between items-center border-t border-slate-900 pt-8">
-          <p>© 2024 HilalStream. All rights reserved.</p>
-          <p>Designed with Remix &amp; React Router</p>
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center border-t border-white/5 pt-8 z-10 relative">
+          <p className="text-[10px] text-neutral-600 uppercase tracking-widest font-medium mb-4 md:mb-0">
+            © {new Date().getFullYear()} HilalStream. All Rights Reserved.
+          </p>
+          <div className="flex items-center gap-4 text-[10px] text-neutral-600 uppercase tracking-widest font-medium">
+            <span>Crafted with</span>
+            <span className="w-4 h-[1px] bg-neutral-600" />
+            <span>Remix</span>
+          </div>
         </div>
       </footer>
 

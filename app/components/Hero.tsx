@@ -1,6 +1,7 @@
 import { Play, Info, ChevronLeft, ChevronRight } from "lucide-react";
 import { HeroSlide } from "~/data/catalog.server";
 import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface HeroProps {
   slides: HeroSlide[];
@@ -30,70 +31,137 @@ export default function Hero({ slides, onMoreInfo, onPlay }: HeroProps) {
     setCurrentIndex((c) => (c - 1 + slides.length) % slides.length);
 
   return (
-    <div className="relative w-full h-[60vh] md:h-[85vh] overflow-hidden group">
-      {/* Background Image mapped to slide changes (add key to trigger animation) */}
-      <div
-        key={slide.id}
-        className="absolute inset-0 animate-in fade-in duration-1000"
-      >
-        <img
-          src={slide.imageUrl}
-          alt={slide.title}
-          className="w-full h-full object-cover object-center scale-105"
-        />
-        {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-[#020617]/40 to-transparent"></div>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#020617]/90 via-[#020617]/40 to-transparent"></div>
-      </div>
+    <div className="relative w-full h-[70vh] md:h-[90vh] lg:h-screen overflow-hidden group font-sans">
+      <AnimatePresence mode="sync">
+        {/* Background Image mapped to slide changes */}
+        <motion.div
+          key={slide.id}
+          initial={{ opacity: 0, scale: 1.05 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.5, ease: "easeInOut" }}
+          className="absolute inset-0"
+        >
+          <img
+            src={slide.imageUrl}
+            alt={slide.title}
+            className="w-full h-full object-cover object-center"
+          />
+          {/* Deep Cinematic Gradients */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/50 to-transparent"></div>
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_0%,_black_100%)] opacity-60 pointer-events-none"></div>
+        </motion.div>
+      </AnimatePresence>
 
       {/* Content */}
-      <div className="absolute inset-0 flex items-center px-4 md:px-12 pt-16 z-10">
-        <div
-          key={`content-${slide.id}`}
-          className="max-w-2xl space-y-4 md:space-y-6 animate-in slide-in-from-left-8 fade-in duration-1000"
-        >
-          <h1 className="text-4xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-amber-600 drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)] tracking-tight">
-            {slide.title}
-          </h1>
-
-          <div className="flex flex-wrap items-center gap-4 text-sm md:text-base font-semibold text-gray-200">
-            {underlying?.matchScore && (
-              <span className="text-green-400 font-bold">
-                {underlying.matchScore}% Match
-              </span>
-            )}
-            {underlying?.year && <span>{underlying.year}</span>}
-            {underlying?.rating && (
-              <span className="border border-gray-400 px-2 py-0.5 rounded text-xs bg-black/40">
-                {underlying.rating}
-              </span>
-            )}
-            {slide.series?.seasons && (
-              <span>{slide.series.seasons.length} Seasons</span>
-            )}
-          </div>
-
-          <p className="text-gray-200 text-sm md:text-lg line-clamp-3 md:line-clamp-none drop-shadow-xl font-medium max-w-xl bg-black/20 p-2 rounded-lg backdrop-blur-sm border border-white/5">
-            {slide.description}
-          </p>
-
-          <div className="flex items-center gap-4 pt-4">
-            <button
-              onClick={() => onPlay(slide)}
-              className="flex items-center gap-2 bg-white text-black px-6 md:px-8 py-2 md:py-3 rounded-md font-bold hover:bg-amber-500 hover:text-white transition-all duration-300 shadow-lg hover:shadow-amber-500/20"
+      <div className="absolute inset-0 flex items-center px-6 md:px-16 pt-24 z-10">
+        <AnimatePresence mode="popLayout">
+          <motion.div
+            key={`content-${slide.id}`}
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -30 }}
+            transition={{
+              duration: 0.8,
+              ease: [0.16, 1, 0.3, 1],
+              staggerChildren: 0.1,
+              delayChildren: 0.2,
+            }}
+            className="max-w-3xl space-y-6 md:space-y-8"
+          >
+            {/* Tagline / Context */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex items-center gap-3 text-[10px] uppercase tracking-[0.3em] font-medium text-[#D4AF37]"
             >
-              <Play size={24} fill="currentColor" />
-              Play
-            </button>
-            <button
-              onClick={() => onMoreInfo(slide)}
-              className="flex items-center gap-2 bg-gray-500/40 backdrop-blur-md text-white px-6 md:px-8 py-2 md:py-3 rounded-md font-bold hover:bg-gray-500/60 transition-all duration-300 border border-white/30 shadow-lg"
+              <span className="w-8 h-[1px] bg-[#D4AF37]" />
+              <span>Feature Presentation</span>
+            </motion.div>
+
+            {/* Massive Typography */}
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-5xl md:text-7xl lg:text-8xl font-serif font-light text-white tracking-tight leading-[1.1]"
             >
-              <Info size={24} />
-              More Info
-            </button>
-          </div>
-        </div>
+              {slide.title}
+            </motion.h1>
+
+            {/* Metadata */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex flex-wrap items-center gap-4 text-[11px] uppercase tracking-[0.15em] font-medium text-neutral-400"
+            >
+              {underlying?.matchScore && (
+                <span className="text-[#D4AF37]">
+                  {underlying.matchScore}% Match
+                </span>
+              )}
+              {underlying?.year && <span>{underlying.year}</span>}
+              {underlying?.rating && (
+                <span className="border border-white/20 px-2 py-0.5 text-[9px] text-white">
+                  {underlying.rating}
+                </span>
+              )}
+              {slide.series?.seasons && (
+                <span>{slide.series.seasons.length} Seasons</span>
+              )}
+            </motion.div>
+
+            {/* Description */}
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-neutral-400 font-light text-sm md:text-lg lg:text-xl line-clamp-3 md:line-clamp-4 leading-relaxed max-w-2xl"
+            >
+              {slide.description}
+            </motion.p>
+
+            {/* Actions */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex items-center gap-6 pt-4"
+            >
+              {/* Primary "Stark White" Action */}
+              <button
+                onClick={() => onPlay(slide)}
+                className="relative group overflow-hidden bg-white text-black px-10 py-4 transition-all duration-500 hover:shadow-[0_0_30px_rgba(255,255,255,0.15)] outline-none"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-[#BF953F] via-[#FCF6BA] to-[#B38728] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <div className="relative flex items-center justify-center gap-3">
+                  <Play
+                    size={18}
+                    fill="currentColor"
+                    className="relative z-10 transition-colors duration-500"
+                  />
+                  <span className="font-bold text-[11px] uppercase tracking-[0.2em] relative z-10 transition-colors duration-500">
+                    Play Now
+                  </span>
+                </div>
+              </button>
+
+              {/* Secondary Ghost Action */}
+              <button
+                onClick={() => onMoreInfo(slide)}
+                className="relative group overflow-hidden bg-transparent border border-white/20 text-white px-8 py-4 transition-all duration-500 hover:border-white outline-none"
+              >
+                <div className="flex items-center justify-center gap-3">
+                  <Info
+                    size={18}
+                    className="text-neutral-400 group-hover:text-white transition-colors duration-500"
+                  />
+                  <span className="font-semibold text-[11px] uppercase tracking-[0.2em] text-neutral-400 group-hover:text-white transition-colors duration-500">
+                    More Info
+                  </span>
+                </div>
+              </button>
+            </motion.div>
+          </motion.div>
+        </AnimatePresence>
       </div>
 
       {/* Manual Controls (visible on hover) */}
@@ -101,27 +169,27 @@ export default function Hero({ slides, onMoreInfo, onPlay }: HeroProps) {
         <>
           <button
             onClick={prevSlide}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-black/20 text-white backdrop-blur-md border border-white/10 opacity-0 group-hover:opacity-100 hover:bg-black/50 transition duration-300 hidden md:block"
+            className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-4 rounded-full bg-black/50 text-white backdrop-blur-xl border border-white/10 opacity-0 group-hover:opacity-100 hover:border-[#D4AF37]/50 hover:text-[#D4AF37] transition duration-500 hidden md:block outline-none"
           >
-            <ChevronLeft size={32} />
+            <ChevronLeft size={24} strokeWidth={1.5} />
           </button>
           <button
             onClick={nextSlide}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-black/20 text-white backdrop-blur-md border border-white/10 opacity-0 group-hover:opacity-100 hover:bg-black/50 transition duration-300 hidden md:block"
+            className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-4 rounded-full bg-black/50 text-white backdrop-blur-xl border border-white/10 opacity-0 group-hover:opacity-100 hover:border-[#D4AF37]/50 hover:text-[#D4AF37] transition duration-500 hidden md:block outline-none"
           >
-            <ChevronRight size={32} />
+            <ChevronRight size={24} strokeWidth={1.5} />
           </button>
 
-          {/* Indicators */}
-          <div className="absolute bottom-6 right-12 z-20 flex gap-2">
+          {/* Minimalist Indicators */}
+          <div className="absolute bottom-8 right-16 z-20 flex gap-3">
             {slides.map((_, i) => (
               <button
                 key={i}
                 onClick={() => setCurrentIndex(i)}
-                className={`transition-all duration-300 rounded-full bg-white ${
+                className={`transition-all duration-500 h-[2px] outline-none ${
                   i === currentIndex
-                    ? "w-6 h-2 opacity-100"
-                    : "w-2 h-2 opacity-40 hover:opacity-80"
+                    ? "w-8 bg-[#D4AF37]"
+                    : "w-4 bg-white/30 hover:bg-white/60"
                 }`}
               />
             ))}

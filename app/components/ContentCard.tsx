@@ -14,73 +14,76 @@ export default function ContentCard({
 }: ContentCardProps) {
   return (
     <div
-      className={`relative group cursor-pointer transition-all duration-300 z-0 hover:z-10 hover:scale-105 flex-shrink-0
+      className={`relative group cursor-pointer transition-all duration-500 z-0 hover:z-10 text-white font-sans flex-shrink-0
         ${
           variant === "portrait"
-            ? "w-[160px] md:w-[200px] h-[240px] md:h-[300px]"
-            : "w-[260px] md:w-[320px] h-[146px] md:h-[180px]"
+            ? "w-[160px] md:w-[220px] aspect-[2/3]"
+            : "w-[260px] md:w-[340px] aspect-video"
         }
       `}
       onClick={() => onClick(item)}
     >
-      <img
-        src={variant === "portrait" ? item.poster : item.thumbnail}
-        alt={item.title}
-        className="w-full h-full object-cover rounded-md shadow-lg group-hover:shadow-2xl transition-all duration-300 brightness-90 group-hover:brightness-110"
-        loading="lazy"
-        onError={(e) => {
-          (e.target as HTMLImageElement).src =
-            "https://picsum.photos/600/340?grayscale"; // fallback
-        }}
-      />
+      <div className="absolute inset-0 bg-neutral-900 rounded-sm overflow-hidden border border-white/5 transition-colors duration-500 group-hover:border-[#D4AF37]/50">
+        <img
+          src={variant === "portrait" ? item.poster : item.thumbnail}
+          alt={item.title}
+          className="w-full h-full object-cover rounded-sm transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110"
+          loading="lazy"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-500" />
+      </div>
 
       {/* Hover Info Overlay */}
-      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-md p-4 flex flex-col justify-end">
-        <h4 className="text-white font-bold text-sm md:text-lg drop-shadow-md line-clamp-1">
-          {item.title}
-        </h4>
+      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-500 p-4 md:p-5 flex flex-col justify-end pointer-events-none">
+        <div className="translate-y-4 group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
+          <h4 className="font-serif font-light text-xl md:text-2xl tracking-tight mb-3 line-clamp-1 drop-shadow-lg">
+            {item.title}
+          </h4>
 
-        <div className="flex gap-2 mt-2">
-          <button className="bg-white text-black rounded-full p-1.5 hover:bg-amber-500 hover:text-white transition-colors">
-            <Play size={16} fill="currentColor" />
-          </button>
-          <button className="border border-gray-400 text-white rounded-full p-1.5 hover:border-white hover:bg-white/10 transition-colors">
-            <Plus size={16} />
-          </button>
-          <button className="border border-gray-400 text-white rounded-full p-1.5 hover:border-white hover:bg-white/10 transition-colors ml-auto">
-            <ThumbsUp size={16} />
-          </button>
-        </div>
+          <div className="flex gap-3 mb-4 pointer-events-auto">
+            <button className="relative overflow-hidden bg-white text-black rounded-sm w-8 h-8 flex items-center justify-center transition-transform duration-300 hover:scale-110 group/btn outline-none">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#BF953F] to-[#B38728] opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300" />
+              <Play
+                size={14}
+                fill="currentColor"
+                className="relative z-10 transition-colors duration-300 ml-0.5"
+              />
+            </button>
+            <button className="border border-white/30 text-white rounded-sm w-8 h-8 flex items-center justify-center hover:bg-white hover:text-black hover:border-white transition-all duration-300 outline-none">
+              <Plus size={16} />
+            </button>
+            <button className="border border-white/30 text-white rounded-sm w-8 h-8 flex items-center justify-center hover:bg-white hover:text-black hover:border-white transition-all duration-300 ml-auto outline-none">
+              <ThumbsUp size={14} />
+            </button>
+          </div>
 
-        <div className="flex items-center gap-2 mt-2 text-xs font-semibold text-green-400">
-          <span>{item.matchScore}% Match</span>
-          <span className="border border-gray-500 px-1 text-gray-300 rounded text-[10px] uppercase">
-            {item.type}
-          </span>
-          <span className="border border-gray-500 px-1 text-gray-300 rounded text-[10px]">
-            {item.rating}
-          </span>
-          {item.type === "series" && (
-            <span className="text-gray-300">{item.seasonCount} Seasons</span>
-          )}
-          {item.type === "episode" && (
-            <span className="text-gray-300">{item.duration}</span>
-          )}
-          {item.type === "movie" && (
-            <span className="text-gray-300">{item.year}</span>
-          )}
-        </div>
-
-        <div className="mt-1 flex gap-2 flex-wrap">
-          {item.tags.slice(0, 2).map((tag) => (
-            <span
-              key={tag}
-              className="text-[10px] text-gray-300 flex items-center"
-            >
-              <span className="w-1 h-1 bg-amber-500 rounded-full mr-1"></span>
-              {tag}
+          <div className="flex items-center gap-3 text-[9px] uppercase tracking-[0.15em] font-medium text-neutral-400 mb-2">
+            <span className="text-[#D4AF37]">{item.matchScore}% Match</span>
+            <span className="border border-white/20 px-1.5 py-0.5 text-white">
+              {item.rating}
             </span>
-          ))}
+            {item.type === "series" ? (
+              <span className="text-white">{item.seasonCount} SSN</span>
+            ) : item.type === "episode" ? (
+              <span className="text-white">{item.duration}</span>
+            ) : (
+              <span className="text-white">{item.year}</span>
+            )}
+          </div>
+
+          <div className="flex gap-2 flex-wrap items-center">
+            {item.tags.slice(0, 2).map((tag, i) => (
+              <span
+                key={tag}
+                className="text-[9px] uppercase tracking-widest text-neutral-500 flex items-center"
+              >
+                {i > 0 && (
+                  <span className="w-1 h-1 bg-white/20 rounded-full mx-2" />
+                )}
+                {tag}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </div>

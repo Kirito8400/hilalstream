@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   json,
   redirect,
@@ -44,6 +45,26 @@ export async function action({ request }: ActionFunctionArgs) {
   return createUserSession(String(user.id), redirectTo);
 }
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: { type: "spring", stiffness: 300, damping: 24 },
+  },
+};
+
 export default function Login() {
   const actionData = useActionData<typeof action>();
   const [searchParams] = useSearchParams();
@@ -53,82 +74,166 @@ export default function Login() {
   const redirectTo = searchParams.get("redirectTo") || "/";
 
   return (
-    <div className="min-h-screen bg-[#020617] flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl relative overflow-hidden">
-        {/* Decorative flair */}
-        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-400 to-amber-600 shadow-[0_0_20px_rgba(251,191,36,0.5)]"></div>
+    <div className="min-h-screen bg-black text-white flex flex-col md:flex-row font-sans selection:bg-[#D4AF37] selection:text-black">
+      {/* Left Column - Branding (Hidden on small screens) */}
+      <div className="relative hidden md:flex md:w-1/2 lg:w-[55%] flex-col justify-between p-12 lg:p-24 overflow-hidden border-r border-white/5">
+        {/* Background glow & noise */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_var(--tw-gradient-stops))] from-neutral-900/40 via-black to-black" />
+        <div className="absolute -left-[20%] top-[20%] w-[800px] h-[800px] bg-[#D4AF37]/5 blur-[120px] rounded-full pointer-events-none" />
 
-        <div className="mb-8 text-center">
-          <Link to="/" className="inline-flex items-center gap-1 mb-6 group">
-            <div className="w-8 h-8 rounded-full border-2 border-amber-500 flex items-center justify-center">
-              <div className="w-3 h-3 bg-amber-500 rotate-45 group-hover:rotate-90 transition-transform duration-500"></div>
+        {/* Brand */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-10"
+        >
+          <Link to="/" className="inline-flex items-center gap-4 group">
+            <div className="w-12 h-12 rounded-full border border-[#D4AF37]/30 flex items-center justify-center bg-black/50 overflow-hidden relative">
+              <div className="w-4 h-4 bg-gradient-to-r from-[#BF953F] to-[#B38728] rotate-45 group-hover:rotate-180 transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]" />
             </div>
-            <span className="text-2xl font-bold tracking-tighter text-white">
-              Hilal<span className="text-amber-500">Stream</span>
+            <span className="text-3xl font-bold tracking-tighter uppercase">
+              Hilal<span className="text-[#D4AF37]">Stream</span>
             </span>
           </Link>
-          <h1 className="text-3xl font-bold text-white mb-2">Welcome Back</h1>
-          <p className="text-slate-400">
-            Sign in to sync your watchlists and likes.
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-10 mb-8"
+        >
+          <h2 className="text-5xl lg:text-7xl font-serif font-light leading-tight tracking-tight mb-8">
+            The <br />
+            <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-[#BF953F] via-[#FCF6BA] to-[#B38728]">
+              Premiere
+            </span>{" "}
+            <br />
+            Experience.
+          </h2>
+          <p className="max-w-md text-neutral-400 font-light text-lg leading-relaxed">
+            Immerse yourself in a curated selection of cinematic brilliance,
+            designed for the discerning viewer.
           </p>
-        </div>
+        </motion.div>
+      </div>
 
-        <Form method="post" className="space-y-6">
-          <input type="hidden" name="redirectTo" value={redirectTo} />
-
-          {actionData?.error && (
-            <div className="bg-red-500/10 border border-red-500/50 text-red-500 p-3 rounded-lg text-sm text-center">
-              {actionData.error}
-            </div>
-          )}
-
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">
-              Email Address
-            </label>
-            <input
-              type="email"
-              name="email"
-              required
-              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all placeholder:text-slate-500"
-              placeholder="you@example.com"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">
-              Password
-            </label>
-            <input
-              type="password"
-              name="password"
-              required
-              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all"
-              placeholder="••••••••"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full bg-amber-500 hover:bg-amber-600 text-black font-bold py-3 px-4 rounded-lg transition shadow-[0_0_15px_rgba(251,191,36,0.3)] hover:shadow-[0_0_25px_rgba(251,191,36,0.5)] flex items-center justify-center disabled:opacity-70 disabled:cursor-not-allowed"
+      {/* Right Column - Form */}
+      <div className="w-full md:w-1/2 lg:w-[45%] flex items-center justify-center p-6 sm:p-12 relative">
+        <div className="w-full max-w-md relative z-10">
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="mb-16"
           >
-            {isSubmitting ? (
-              <Loader2 className="animate-spin" size={20} />
-            ) : (
-              "Sign In"
-            )}
-          </button>
-        </Form>
+            <motion.div variants={itemVariants} className="md:hidden mb-16">
+              <Link to="/" className="inline-flex items-center gap-3 group">
+                <div className="w-8 h-8 rounded-full border border-[#D4AF37]/30 flex items-center justify-center bg-black/50 overflow-hidden relative">
+                  <div className="w-2.5 h-2.5 bg-gradient-to-r from-[#BF953F] to-[#B38728] rotate-45 group-hover:rotate-180 transition-transform duration-700" />
+                </div>
+                <span className="text-xl font-bold tracking-tighter uppercase">
+                  Hilal<span className="text-[#D4AF37]">Stream</span>
+                </span>
+              </Link>
+            </motion.div>
 
-        <div className="mt-6 text-center text-slate-400 text-sm">
-          Don't have an account?{" "}
-          <Link
-            to={`/register?redirectTo=${encodeURIComponent(redirectTo)}`}
-            className="text-amber-500 hover:text-amber-400 hover:underline"
-          >
-            Register here
-          </Link>
+            <motion.h1
+              variants={itemVariants}
+              className="text-4xl font-serif font-light mb-4"
+            >
+              Sign In
+            </motion.h1>
+            <motion.p
+              variants={itemVariants}
+              className="text-neutral-500 text-sm font-light"
+            >
+              Enter your elite credentials to proceed.
+            </motion.p>
+          </motion.div>
+
+          <Form method="post" className="space-y-10">
+            <input type="hidden" name="redirectTo" value={redirectTo} />
+
+            <AnimatePresence>
+              {actionData?.error && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="text-[#D4AF37] text-sm font-medium tracking-wide border-l-2 border-[#D4AF37] pl-4 py-1"
+                >
+                  {actionData.error}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <motion.div variants={itemVariants} className="space-y-8">
+              <div className="relative group">
+                <input
+                  type="email"
+                  name="email"
+                  id="email"
+                  required
+                  className="peer w-full bg-transparent border-b border-white/20 px-0 py-3 text-white focus:outline-none focus:border-[#D4AF37] transition-colors duration-500 placeholder-transparent font-light"
+                  placeholder="name@example.com"
+                />
+                <label
+                  htmlFor="email"
+                  className="absolute left-0 -top-4 text-[10px] uppercase tracking-[0.2em] font-medium text-neutral-500 peer-placeholder-shown:text-base peer-placeholder-shown:top-3 peer-placeholder-shown:text-neutral-600 peer-focus:-top-4 peer-focus:text-[10px] peer-focus:text-[#D4AF37] transition-all duration-300 pointer-events-none"
+                >
+                  Email Address
+                </label>
+              </div>
+
+              <div className="relative group">
+                <input
+                  type="password"
+                  name="password"
+                  id="password"
+                  required
+                  className="peer w-full bg-transparent border-b border-white/20 px-0 py-3 text-white focus:outline-none focus:border-[#D4AF37] transition-colors duration-500 placeholder-transparent font-light"
+                  placeholder="••••••••"
+                />
+                <label
+                  htmlFor="password"
+                  className="absolute left-0 -top-4 text-[10px] uppercase tracking-[0.2em] font-medium text-neutral-500 peer-placeholder-shown:text-base peer-placeholder-shown:top-3 peer-placeholder-shown:text-neutral-600 peer-focus:-top-4 peer-focus:text-[10px] peer-focus:text-[#D4AF37] transition-all duration-300 pointer-events-none"
+                >
+                  Password
+                </label>
+              </div>
+            </motion.div>
+
+            <motion.div variants={itemVariants} className="pt-6">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full relative group overflow-hidden bg-white text-black py-4 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-500 hover:shadow-[0_0_30px_rgba(255,255,255,0.15)]"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-[#BF953F] via-[#FCF6BA] to-[#B38728] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <div className="relative flex items-center justify-center">
+                  {isSubmitting ? (
+                    <Loader2 className="animate-spin text-black" size={20} />
+                  ) : (
+                    <span className="font-bold text-xs uppercase tracking-[0.2em] relative z-10 transition-colors duration-500">
+                      Authenticate
+                    </span>
+                  )}
+                </div>
+              </button>
+            </motion.div>
+          </Form>
+
+          <motion.div variants={itemVariants} className="mt-16 text-center">
+            <Link
+              to={`/register?redirectTo=${encodeURIComponent(redirectTo)}`}
+              className="inline-block relative text-[11px] uppercase tracking-[0.15em] text-neutral-500 hover:text-white transition-colors duration-300 pb-1 group"
+            >
+              Apply for Membership
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-[#D4AF37] transition-all duration-500 group-hover:w-full" />
+            </Link>
+          </motion.div>
         </div>
       </div>
     </div>

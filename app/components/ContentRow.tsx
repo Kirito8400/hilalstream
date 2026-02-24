@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { ContentItem } from "~/types";
 import ContentCard from "~/components/ContentCard";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { motion } from "framer-motion";
 
 interface ContentRowProps {
   title: string;
@@ -32,41 +33,60 @@ export default function ContentRow({
   if (items.length === 0) return null;
 
   return (
-    <div className="py-8 px-4 md:px-12 relative group/row">
-      <h2 className="text-xl md:text-2xl font-bold text-white mb-4 flex items-center gap-2">
-        <span className="w-1 h-6 bg-amber-500 rounded-full"></span>
-        {title}
-      </h2>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-100px" }}
+      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+      className="py-8 px-6 md:px-16 relative group/row font-sans"
+    >
+      <div className="flex items-center gap-3 mb-6">
+        <span className="w-1.5 h-6 bg-gradient-to-b from-[#BF953F] to-[#B38728] block" />
+        <h2 className="text-xl md:text-2xl lg:text-3xl font-serif font-light tracking-tight text-white">
+          {title}
+        </h2>
+      </div>
 
       <div className="relative">
         <button
           onClick={() => scroll("left")}
-          className="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-black/50 p-2 rounded-full text-white opacity-0 group-hover/row:opacity-100 hover:bg-amber-600 transition-all -ml-4"
+          className="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-black/60 p-3 text-white backdrop-blur-md border border-white/5 opacity-0 group-hover/row:opacity-100 hover:border-[#D4AF37]/50 hover:text-[#D4AF37] transition-all duration-300 -ml-4 outline-none"
         >
-          <ChevronLeft size={24} />
+          <ChevronLeft size={24} strokeWidth={1.5} />
         </button>
 
         <div
           ref={rowRef}
-          className="flex gap-4 overflow-x-auto no-scrollbar py-4 px-1 scroll-smooth"
+          className="flex gap-4 md:gap-6 overflow-x-auto no-scrollbar py-4 px-1 scroll-smooth"
         >
-          {items.map((item) => (
-            <ContentCard
+          {items.map((item, index) => (
+            <motion.div
               key={item.id}
-              item={item}
-              onClick={onItemClick}
-              variant={isPortrait ? "portrait" : "landscape"}
-            />
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{
+                duration: 0.5,
+                delay: index * 0.05,
+                ease: "easeOut",
+              }}
+            >
+              <ContentCard
+                item={item}
+                onClick={onItemClick}
+                variant={isPortrait ? "portrait" : "landscape"}
+              />
+            </motion.div>
           ))}
         </div>
 
         <button
           onClick={() => scroll("right")}
-          className="absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-black/50 p-2 rounded-full text-white opacity-0 group-hover/row:opacity-100 hover:bg-amber-600 transition-all -mr-4"
+          className="absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-black/60 p-3 text-white backdrop-blur-md border border-white/5 opacity-0 group-hover/row:opacity-100 hover:border-[#D4AF37]/50 hover:text-[#D4AF37] transition-all duration-300 -mr-4 outline-none"
         >
-          <ChevronRight size={24} />
+          <ChevronRight size={24} strokeWidth={1.5} />
         </button>
       </div>
-    </div>
+    </motion.div>
   );
 }
