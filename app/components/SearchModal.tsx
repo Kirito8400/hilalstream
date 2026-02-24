@@ -44,80 +44,89 @@ export default function SearchModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#020617]/95 backdrop-blur-md flex flex-col items-center pt-20 px-4">
+    <div className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-2xl flex flex-col items-center pt-24 px-6 font-sans">
       <button
         onClick={onClose}
-        className="absolute top-6 right-6 text-gray-400 hover:text-white transition"
+        className="absolute top-8 right-8 text-neutral-500 hover:text-white transition-colors duration-300 p-3 outline-none"
       >
-        <X size={32} />
+        <X size={32} strokeWidth={1} />
       </button>
 
-      <div className="w-full max-w-3xl space-y-8">
-        <div className="text-center space-y-4">
-          <h2 className="text-3xl md:text-4xl font-bold text-white flex items-center justify-center gap-3">
+      <div className="w-full max-w-4xl space-y-12">
+        <div className="text-center space-y-6">
+          <div className="flex items-center justify-center gap-3">
+            <span className="w-8 h-[1px] bg-[#D4AF37]" />
+            <span className="text-[10px] uppercase tracking-[0.3em] font-medium text-[#D4AF37]">
+              Discovery
+            </span>
+            <span className="w-8 h-[1px] bg-[#D4AF37]" />
+          </div>
+          <h2 className="text-5xl md:text-6xl font-serif font-light text-white tracking-tight">
             Search
           </h2>
-          <p className="text-gray-400">
-            Find your favorite series, movies, actors, or genres.
-          </p>
         </div>
 
-        <div className="relative w-full">
+        <div className="relative w-full max-w-2xl mx-auto group">
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search HilalStream..."
-            className="w-full bg-slate-800/50 border border-slate-700 text-white text-lg rounded-full py-4 pl-14 pr-6 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all placeholder:text-slate-500"
+            placeholder="Find Titles, Genres, or Actors..."
+            className="w-full bg-transparent border-b-2 border-white/20 text-white text-2xl md:text-3xl font-light py-6 pl-14 pr-12 focus:outline-none focus:border-[#D4AF37] transition-all placeholder:text-neutral-700 tracking-wide"
             autoFocus
           />
           <Search
-            className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400"
-            size={24}
+            className="absolute left-0 top-1/2 -translate-y-1/2 text-neutral-500 group-focus-within:text-[#D4AF37] transition-colors duration-300"
+            size={32}
+            strokeWidth={1.5}
           />
           {loading && (
-            <div className="absolute right-5 top-1/2 -translate-y-1/2">
-              <Loader2 className="animate-spin text-amber-500" size={20} />
+            <div className="absolute right-0 top-1/2 -translate-y-1/2">
+              <Loader2 className="animate-spin text-[#D4AF37]" size={24} />
             </div>
           )}
         </div>
 
-        <div className="min-h-[300px]">
+        <div className="min-h-[300px] w-full max-w-3xl mx-auto">
           {!loading && results.length === 0 && (
-            <div className="text-center text-gray-500 mt-12">
-              No matches found. Try a different search term.
+            <div className="text-center text-neutral-600 mt-20 font-light text-xl tracking-wide">
+              No results found for "{query}".
             </div>
           )}
 
           {results.length > 0 && (
-            <div className="space-y-6">
-              <h3 className="text-xl text-white font-semibold">
-                {query.trim() === "" ? "Featured " : "Top Results"}
+            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
+              <h3 className="text-[10px] uppercase tracking-[0.2em] font-medium text-neutral-500 mb-6">
+                {query.trim() === "" ? "Featured Selections" : "Top Matches"}
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {results.map((hit) => (
                   <div
                     key={`${hit.type}-${hit.id}`}
-                    className="flex gap-4 bg-slate-800/40 p-3 rounded-lg border border-slate-700 hover:border-amber-500/50 transition cursor-pointer group"
+                    className="flex gap-6 bg-transparent p-4 border border-white/5 hover:border-white/20 transition-all duration-300 cursor-pointer group"
                     onClick={() => onResultClick(hit)}
                   >
-                    <div className="w-24 h-14 flex-shrink-0 rounded overflow-hidden relative">
+                    <div className="w-28 h-16 flex-shrink-0 relative overflow-hidden bg-neutral-900 border border-white/5 group-hover:border-[#D4AF37]/30 transition-colors">
                       <img
                         src={hit.thumbnail}
                         alt={hit.title}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] brightness-75 group-hover:brightness-100"
                       />
-                      <div className="absolute bottom-1 right-1 bg-black/70 px-1 py-0.5 rounded text-[10px] text-white backdrop-blur-sm">
-                        {hit.type === "movie" ? "Movie" : "Series"}
-                      </div>
+                      <div className="absolute inset-0 bg-black/20" />
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col justify-center">
-                      <h4 className="text-white font-bold truncate group-hover:text-amber-400 transition">
+                      <h4 className="text-white font-serif tracking-tight text-xl truncate group-hover:text-[#D4AF37] transition-colors duration-300">
                         {hit.title}
                       </h4>
-                      <p className="text-xs text-slate-400 mt-0.5">
-                        {hit.year} • {hit.matchScore}% Match
-                      </p>
+                      <div className="flex items-center gap-2 mt-2 text-[9px] uppercase tracking-[0.1em] text-neutral-500">
+                        <span>{hit.year}</span>
+                        <span className="w-1 h-1 bg-white/20 rounded-full" />
+                        <span className="text-[#D4AF37]">
+                          {hit.matchScore}% Match
+                        </span>
+                        <span className="w-1 h-1 bg-white/20 rounded-full" />
+                        <span>{hit.type === "movie" ? "Film" : "Series"}</span>
+                      </div>
                     </div>
                   </div>
                 ))}

@@ -26,13 +26,13 @@ export default function VideoPlayer({
   }, [isPlaying]);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black flex items-center justify-center">
+    <div className="fixed inset-0 z-[100] bg-black flex items-center justify-center font-sans tracking-tight">
       {/* Back button */}
       <button
         onClick={onClose}
-        className="absolute top-8 left-8 text-white z-50 hover:text-amber-500 transition-colors p-2 bg-black/50 rounded-full"
+        className="absolute top-8 left-8 text-neutral-400 z-50 hover:text-white transition-colors duration-300 p-3 bg-white/5 rounded-full backdrop-blur-md border border-white/10 hover:bg-white/10 outline-none"
       >
-        <X size={32} />
+        <X size={24} strokeWidth={1.5} />
       </button>
 
       <div className="relative w-full h-full flex flex-col justify-center bg-black group">
@@ -46,38 +46,44 @@ export default function VideoPlayer({
               allow="autoplay; fullscreen"
             />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-black animate-pulse flex items-center justify-center">
-              <span className="text-slate-600 text-6xl font-bold opacity-20 tracking-widest uppercase text-center px-4">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-neutral-900 to-black animate-pulse flex items-center justify-center">
+              <span className="text-white text-4xl md:text-6xl lg:text-8xl font-serif font-light opacity-10 tracking-tighter text-center px-8 leading-none drop-shadow-2xl">
                 {title}
               </span>
             </div>
           )}
 
           {!isPlaying && !videoUrl && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-              <Play size={64} className="text-white opacity-80" fill="white" />
+            <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm transition-all duration-500">
+              <div className="w-24 h-24 rounded-full border border-white/20 flex items-center justify-center bg-white/5 backdrop-blur-md">
+                <Play
+                  size={40}
+                  className="text-white opacity-90 ml-2"
+                  fill="currentColor"
+                />
+              </div>
             </div>
           )}
         </div>
 
         {/* Controls Overlay (Only for Mock Player) */}
         {!videoUrl && (
-          <div className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-black/90 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-            {/* Progress Bar */}
-            <div className="w-full h-1.5 bg-gray-600 rounded-full mb-4 cursor-pointer relative group/progress">
+          <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12 bg-gradient-to-t from-black via-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+            {/* Minimalist Progress Bar */}
+            <div className="w-full h-1 bg-white/20 rounded-full mb-8 cursor-pointer relative group/progress transition-all duration-300 hover:h-1.5">
               <div
-                className="h-full bg-amber-500 rounded-full relative"
+                className="h-full bg-gradient-to-r from-[#BF953F] to-[#B38728] rounded-full relative transition-all duration-100 ease-linear"
                 style={{ width: `${progress}%` }}
               >
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full opacity-0 group-hover/progress:opacity-100 shadow-lg"></div>
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full opacity-0 group-hover/progress:opacity-100 shadow-[0_0_10px_rgba(255,255,255,0.5)] transition-opacity duration-300"></div>
               </div>
             </div>
 
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-6">
+              <div className="flex items-center gap-8">
                 <button
                   onClick={() => setIsPlaying(!isPlaying)}
-                  className="text-white hover:text-amber-500 transition"
+                  className="text-white hover:text-[#D4AF37] transition-colors duration-300 outline-none"
                 >
                   {isPlaying ? (
                     <Pause size={28} fill="currentColor" />
@@ -87,18 +93,28 @@ export default function VideoPlayer({
                 </button>
                 <button
                   onClick={() => setIsMuted(!isMuted)}
-                  className="text-white hover:text-amber-500 transition"
+                  className="text-white hover:text-[#D4AF37] transition-colors duration-300 outline-none"
                 >
-                  {isMuted ? <VolumeX size={24} /> : <Volume2 size={24} />}
+                  {isMuted ? (
+                    <VolumeX size={24} strokeWidth={1.5} />
+                  ) : (
+                    <Volume2 size={24} strokeWidth={1.5} />
+                  )}
                 </button>
-                <div className="text-white text-sm font-medium">
-                  {title} <span className="text-gray-400 mx-2">•</span> S1:E1
+
+                <div className="flex flex-col">
+                  <h3 className="text-white text-lg font-serif font-light tracking-tight leading-tight">
+                    {title}
+                  </h3>
+                  <span className="text-[#D4AF37] text-[10px] uppercase tracking-[0.2em] font-medium">
+                    Feature Presentation
+                  </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
-                <button className="text-white hover:text-amber-500 transition">
-                  <Maximize size={24} />
+              <div className="flex items-center gap-6">
+                <button className="text-neutral-400 hover:text-white transition-colors duration-300 outline-none">
+                  <Maximize size={24} strokeWidth={1.5} />
                 </button>
               </div>
             </div>
