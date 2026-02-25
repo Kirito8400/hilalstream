@@ -20,6 +20,7 @@ import {
   ChevronRight,
   LayoutTemplate,
   Image,
+  Database,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -39,6 +40,7 @@ const navItems = [
   { to: "/admin/hero", label: "Hero Slides", icon: Image },
   { to: "/admin/sections", label: "Sections", icon: LayoutTemplate },
   { to: "/admin/playlists", label: "Playlists", icon: ListVideo },
+  { to: "/admin/data", label: "Data Management", icon: Database },
 ];
 
 export default function AdminLayout() {
