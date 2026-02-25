@@ -30,9 +30,12 @@ export const MOCK_CATALOG: Series[] = [
     tags: ["Historical", "Action", "Drama"],
     rating: "TV-14",
     year: 2023,
-    thumbnail: "https://picsum.photos/seed/empire/600/340",
-    poster: "https://picsum.photos/seed/empire-poster/300/450",
-    heroImage: "https://picsum.photos/seed/empire-hero/1920/1080",
+    thumbnail:
+      "https://i.pinimg.com/1200x/02/12/b4/0212b4a89dc44f6cf134af4a4d13f156.jpg",
+    poster:
+      "https://i.pinimg.com/1200x/02/12/b4/0212b4a89dc44f6cf134af4a4d13f156.jpg",
+    heroImage:
+      "https://i.pinimg.com/1200x/02/12/b4/0212b4a89dc44f6cf134af4a4d13f156.jpg",
     seasons: generateSeasons(3, 100),
     cast: ["Ahmed Al-Fayed", "Sarah Miller", "John Doe"],
     matchScore: 98,

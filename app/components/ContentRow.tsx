@@ -15,7 +15,7 @@ export default function ContentRow({
   title,
   items,
   onItemClick,
-  isPortrait = false,
+  isPortrait = true, // By default we want the portrait cards like in the design
 }: ContentRowProps) {
   const rowRef = useRef<HTMLDivElement>(null);
 
@@ -24,8 +24,8 @@ export default function ContentRow({
       const { scrollLeft, clientWidth } = rowRef.current;
       const scrollTo =
         direction === "left"
-          ? scrollLeft - clientWidth / 2
-          : scrollLeft + clientWidth / 2;
+          ? scrollLeft - clientWidth / 1.5
+          : scrollLeft + clientWidth / 1.5;
       rowRef.current.scrollTo({ left: scrollTo, behavior: "smooth" });
     }
   };
@@ -33,16 +33,10 @@ export default function ContentRow({
   if (items.length === 0) return null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className="py-8 relative group/row font-sans"
-    >
-      <div className="flex items-center gap-3 mb-4 md:mb-6 px-5 md:px-16">
-        <span className="w-1.5 h-6 bg-gradient-to-b from-[#BF953F] to-[#B38728] block" />
-        <h2 className="text-xl md:text-2xl lg:text-3xl font-serif font-light tracking-tight text-white">
+    <div className="relative group/row font-sans py-4">
+      {/* Title */}
+      <div className="px-6 md:px-12 mb-6 pointer-events-auto">
+        <h2 className="text-xl md:text-2xl font-bold text-white tracking-wide">
           {title}
         </h2>
       </div>
@@ -50,19 +44,19 @@ export default function ContentRow({
       <div className="relative">
         <button
           onClick={() => scroll("left")}
-          className="hidden md:block absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-black/60 p-3 text-white backdrop-blur-md border border-white/5 opacity-0 group-hover/row:opacity-100 hover:border-[#D4AF37]/50 hover:text-[#D4AF37] transition-all duration-300 outline-none"
+          className="hidden md:flex absolute -left-4 md:left-2 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full z-20 items-center justify-center bg-black/60 text-white backdrop-blur-md border border-white/5 opacity-0 group-hover/row:opacity-100 hover:border-[#E5A93D] hover:text-[#E5A93D] transition-all duration-300 outline-none"
         >
-          <ChevronLeft size={24} strokeWidth={1.5} />
+          <ChevronLeft size={24} strokeWidth={2} />
         </button>
 
         <div
           ref={rowRef}
-          className="flex gap-4 md:gap-6 overflow-x-auto no-scrollbar py-4 px-5 md:px-16 scroll-smooth snap-x snap-mandatory after:content-[''] after:shrink-0 after:w-1 md:after:w-10"
+          className="flex gap-4 md:gap-5 overflow-x-auto no-scrollbar px-6 md:px-12 scroll-smooth after:content-[''] after:shrink-0 after:w-6 md:after:w-12 pb-4 pt-2"
         >
           {items.map((item, index) => (
             <motion.div
               key={item.id}
-              className="md:snap-start shrink-0"
+              className="shrink-0"
               initial={{ opacity: 0, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: "-50px" }}
@@ -83,11 +77,11 @@ export default function ContentRow({
 
         <button
           onClick={() => scroll("right")}
-          className="hidden md:block absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-black/60 p-3 text-white backdrop-blur-md border border-white/5 opacity-0 group-hover/row:opacity-100 hover:border-[#D4AF37]/50 hover:text-[#D4AF37] transition-all duration-300 outline-none"
+          className="hidden md:flex absolute -right-4 md:right-2 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full z-20 items-center justify-center bg-black/60 text-white backdrop-blur-md border border-white/5 opacity-0 group-hover/row:opacity-100 hover:border-[#E5A93D] hover:text-[#E5A93D] transition-all duration-300 outline-none"
         >
-          <ChevronRight size={24} strokeWidth={1.5} />
+          <ChevronRight size={24} strokeWidth={2} />
         </button>
       </div>
-    </motion.div>
+    </div>
   );
 }
