@@ -30,10 +30,10 @@ export default function AdminSeriesList() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-6 border-b border-white/10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-6 border-b border-white/5">
         <div>
           <h1 className="text-3xl font-serif font-light text-white tracking-tight">
-            Series <span className="text-[#D4AF37]">Archive</span>
+            Series <span className="text-[#E5A93D]">Archive</span>
           </h1>
           <p className="text-[10px] text-neutral-500 uppercase tracking-[0.2em] mt-2 font-bold">
             {series.length} Record{series.length !== 1 ? "s" : ""}
@@ -41,7 +41,7 @@ export default function AdminSeriesList() {
         </div>
         <Link
           to="/admin/series/new"
-          className="group flex items-center gap-2 bg-white text-black font-bold px-6 py-3 hover:bg-[#D4AF37] transition-colors duration-300"
+          className="group flex items-center justify-center sm:justify-start gap-2 bg-[#E5A93D] text-black font-bold px-6 py-3 hover:bg-white transition-colors duration-300 rounded-full w-full sm:w-auto"
         >
           <PlusCircle size={18} />
           <span className="uppercase tracking-[0.1em] text-xs">New Series</span>
@@ -49,8 +49,8 @@ export default function AdminSeriesList() {
       </div>
 
       {series.length === 0 ? (
-        <div className="border border-white/10 bg-[#050505] p-20 text-center flex flex-col items-center">
-          <Tv size={48} className="text-[#D4AF37] mb-6" strokeWidth={1} />
+        <div className="border border-white/5 bg-[#020617] p-20 text-center flex flex-col items-center rounded-2xl">
+          <Tv size={48} className="text-[#E5A93D] mb-6" strokeWidth={1} />
           <p className="text-white text-lg font-serif font-light mb-2">
             No Records Found
           </p>
@@ -59,7 +59,7 @@ export default function AdminSeriesList() {
           </p>
           <Link
             to="/admin/series/new"
-            className="group flex items-center gap-2 border border-white/20 text-white font-bold px-6 py-3 hover:border-white transition-colors duration-300"
+            className="group flex items-center gap-2 border border-white/20 text-white font-bold px-6 py-3 hover:border-[#E5A93D] hover:text-[#E5A93D] transition-colors duration-300 rounded-full"
           >
             <PlusCircle size={18} />
             <span className="uppercase tracking-[0.1em] text-xs">
@@ -68,10 +68,10 @@ export default function AdminSeriesList() {
           </Link>
         </div>
       ) : (
-        <div className="border border-white/10 bg-[#050505] overflow-x-auto">
+        <div className="border border-white/5 bg-[#020617] overflow-x-auto rounded-2xl">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-white/10">
+              <tr className="border-b border-white/5">
                 <th className="px-6 py-4 text-[10px] uppercase font-bold text-neutral-500 tracking-[0.2em]">
                   Title Sequence
                 </th>
@@ -114,7 +114,7 @@ export default function AdminSeriesList() {
                         )}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-sm font-bold text-white truncate group-hover:text-[#D4AF37] transition-colors">
+                        <div className="text-sm font-bold text-white truncate group-hover:text-[#E5A93D] transition-colors">
                           {s.title}
                         </div>
                         <div className="text-[10px] text-neutral-500 uppercase tracking-widest mt-1 hidden sm:block">
@@ -129,7 +129,7 @@ export default function AdminSeriesList() {
                   <td className="px-6 py-4 hidden md:table-cell">
                     <Link
                       to={`/admin/series/${s.id}/seasons`}
-                      className="text-xs text-neutral-400 hover:text-[#D4AF37] transition-colors uppercase tracking-[0.15em] border-b border-transparent hover:border-[#D4AF37]"
+                      className="text-xs text-neutral-400 hover:text-[#E5A93D] transition-colors uppercase tracking-[0.15em] border-b border-transparent hover:border-[#E5A93D]"
                     >
                       {s._count.seasons} SEASONS
                     </Link>
@@ -160,7 +160,7 @@ export default function AdminSeriesList() {
                         </span>
                       )}
                       {s.trending && (
-                        <span className="flex items-center gap-1.5 text-[10px] text-[#D4AF37] uppercase tracking-wider font-bold border border-[#D4AF37]/30 px-2 py-1">
+                        <span className="flex items-center gap-1.5 text-[10px] text-[#E5A93D] uppercase tracking-wider font-bold border border-[#E5A93D]/30 px-2 py-1 rounded-full">
                           <TrendingUp size={10} /> Hot
                         </span>
                       )}
@@ -170,13 +170,13 @@ export default function AdminSeriesList() {
                     <div className="flex items-center justify-end gap-3 opacity-0 group-hover:opacity-100 transition-opacity translate-x-4 group-hover:translate-x-0 duration-300">
                       <Link
                         to={`/admin/series/${s.id}/seasons`}
-                        className="hidden md:inline-block text-[10px] text-neutral-400 hover:text-white uppercase font-bold tracking-[0.2em] transition-colors border border-transparent hover:border-white/20 px-3 py-1.5"
+                        className="hidden md:inline-block text-[10px] text-neutral-400 hover:text-[#E5A93D] uppercase font-bold tracking-[0.2em] transition-colors border border-transparent hover:border-[#E5A93D]/30 px-3 py-1.5 rounded-full"
                       >
                         Seasons
                       </Link>
                       <Link
                         to={`/admin/series/${s.id}/edit`}
-                        className="text-[10px] text-neutral-400 hover:text-white uppercase font-bold tracking-[0.2em] transition-colors border border-transparent hover:border-white/20 px-3 py-1.5"
+                        className="text-[10px] text-neutral-400 hover:text-[#E5A93D] uppercase font-bold tracking-[0.2em] transition-colors border border-transparent hover:border-[#E5A93D]/30 px-3 py-1.5 rounded-full"
                       >
                         Edit
                       </Link>
@@ -190,7 +190,7 @@ export default function AdminSeriesList() {
                       >
                         <button
                           type="submit"
-                          className="text-[10px] text-neutral-500 hover:text-red-500 uppercase font-bold tracking-[0.2em] transition-colors border border-transparent hover:border-red-500/20 px-3 py-1.5"
+                          className="text-[10px] text-neutral-500 hover:text-red-500 uppercase font-bold tracking-[0.2em] transition-colors border border-transparent hover:border-red-500/30 px-3 py-1.5 rounded-full"
                         >
                           Delete
                         </button>
