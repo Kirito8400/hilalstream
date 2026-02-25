@@ -121,12 +121,12 @@ export default function AdminDashboard() {
   ];
 
   const colorMap: Record<string, string> = {
-    amber: "text-[#D4AF37]",
+    amber: "text-[#E5A93D]",
     blue: "text-white",
     green: "text-white",
-    purple: "text-[#D4AF37]",
+    purple: "text-[#E5A93D]",
     teal: "text-white",
-    rose: "text-[#D4AF37]",
+    rose: "text-[#E5A93D]",
     pink: "text-white",
   };
 
@@ -136,16 +136,16 @@ export default function AdminDashboard() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
         <div>
           <h1 className="text-4xl md:text-5xl font-serif font-light text-white tracking-tight">
-            System <span className="text-[#D4AF37]">Overview</span>
+            System <span className="text-[#E5A93D]">Overview</span>
           </h1>
           <p className="text-sm font-light text-neutral-400 mt-2 tracking-wide uppercase">
             Platform Content Analytics
           </p>
         </div>
-        <div className="flex gap-4">
+        <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
           <Link
             to="/admin/movies/new"
-            className="group flex items-center gap-2 bg-white text-black font-bold px-6 py-3 hover:bg-[#D4AF37] transition-colors duration-300"
+            className="group flex items-center justify-center sm:justify-start gap-2 bg-[#E5A93D] text-black font-bold px-6 py-3 hover:bg-white transition-colors duration-300 rounded-full w-full sm:w-auto"
           >
             <PlusCircle size={18} />
             <span className="uppercase tracking-[0.1em] text-xs">
@@ -154,7 +154,7 @@ export default function AdminDashboard() {
           </Link>
           <Link
             to="/admin/series/new"
-            className="group flex items-center gap-2 border border-white/20 text-white font-bold px-6 py-3 hover:border-white transition-colors duration-300"
+            className="group flex items-center justify-center sm:justify-start gap-2 border border-white/20 text-white font-bold px-6 py-3 hover:border-[#E5A93D] hover:text-[#E5A93D] transition-colors duration-300 rounded-full w-full sm:w-auto"
           >
             <PlusCircle size={18} />
             <span className="uppercase tracking-[0.1em] text-xs">
@@ -170,7 +170,7 @@ export default function AdminDashboard() {
           <Link
             key={label}
             to={href}
-            className="group relative bg-[#050505] border border-white/10 p-6 flex flex-col items-center justify-center text-center overflow-hidden hover:border-white/30 transition-colors duration-500"
+            className="group relative bg-[#020617] border border-white/5 rounded-2xl p-6 flex flex-col items-center justify-center text-center overflow-hidden hover:border-[#E5A93D] hover:shadow-[0_0_15px_rgba(229,169,61,0.1)] transition-all duration-500"
           >
             <div
               className={`mb-4 relative z-10 transition-transform duration-500 group-hover:scale-110 group-hover:-translate-y-1 ${colorMap[color]}`}
@@ -191,10 +191,10 @@ export default function AdminDashboard() {
       {/* Recent Content */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Recent Movies */}
-        <div className="border border-white/10 bg-[#050505]">
-          <div className="flex items-center justify-between p-6 border-b border-white/10">
+        <div className="border border-white/5 bg-[#020617] rounded-2xl overflow-hidden">
+          <div className="flex items-center justify-between p-6 border-b border-white/5">
             <h2 className="text-sm font-bold text-white uppercase tracking-[0.15em] flex items-center gap-3">
-              <Film size={16} className="text-[#D4AF37]" />
+              <Film size={16} className="text-[#E5A93D]" />
               Recent Movies
             </h2>
             <Link
@@ -229,7 +229,7 @@ export default function AdminDashboard() {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-bold text-white truncate group-hover:text-[#D4AF37] transition-colors">
+                    <div className="text-sm font-bold text-white truncate group-hover:text-[#E5A93D] transition-colors">
                       {m.title}
                     </div>
                     <div className="text-xs text-neutral-500 uppercase tracking-widest mt-1">
@@ -238,7 +238,7 @@ export default function AdminDashboard() {
                   </div>
                   <Link
                     to={`/admin/movies/${m.id}/edit`}
-                    className="text-[10px] text-neutral-500 uppercase font-bold tracking-[0.2em] px-4 py-2 border border-white/10 hover:border-white hover:text-white transition-all opacity-0 group-hover:opacity-100 translate-x-4 group-hover:translate-x-0 duration-300"
+                    className="text-[10px] text-neutral-500 uppercase font-bold tracking-[0.2em] px-4 py-2 border border-white/10 rounded-full hover:border-[#E5A93D] hover:text-[#E5A93D] transition-all opacity-0 group-hover:opacity-100 translate-x-4 group-hover:translate-x-0 duration-300"
                   >
                     Edit
                   </Link>
@@ -249,8 +249,8 @@ export default function AdminDashboard() {
         </div>
 
         {/* Recent Series */}
-        <div className="border border-white/10 bg-[#050505]">
-          <div className="flex items-center justify-between p-6 border-b border-white/10">
+        <div className="border border-white/5 bg-[#020617] rounded-2xl overflow-hidden">
+          <div className="flex items-center justify-between p-6 border-b border-white/5">
             <h2 className="text-sm font-bold text-white uppercase tracking-[0.15em] flex items-center gap-3">
               <Tv size={16} className="text-white" />
               Recent Series
@@ -287,7 +287,7 @@ export default function AdminDashboard() {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-bold text-white truncate group-hover:text-[#D4AF37] transition-colors">
+                    <div className="text-sm font-bold text-white truncate group-hover:text-[#E5A93D] transition-colors">
                       {s.title}
                     </div>
                     <div className="text-xs text-neutral-500 uppercase tracking-widest mt-1">
@@ -296,7 +296,7 @@ export default function AdminDashboard() {
                   </div>
                   <Link
                     to={`/admin/series/${s.id}/edit`}
-                    className="text-[10px] text-neutral-500 uppercase font-bold tracking-[0.2em] px-4 py-2 border border-white/10 hover:border-white hover:text-white transition-all opacity-0 group-hover:opacity-100 translate-x-4 group-hover:translate-x-0 duration-300"
+                    className="text-[10px] text-neutral-500 uppercase font-bold tracking-[0.2em] px-4 py-2 border border-white/10 rounded-full hover:border-[#E5A93D] hover:text-[#E5A93D] transition-all opacity-0 group-hover:opacity-100 translate-x-4 group-hover:translate-x-0 duration-300"
                   >
                     Edit
                   </Link>

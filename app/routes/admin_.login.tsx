@@ -45,19 +45,20 @@ export default function AdminLogin() {
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-amber-500/10 border border-amber-500/30 mb-4">
-            <Shield className="text-amber-500" size={32} />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#E5A93D]/10 border border-[#E5A93D]/30 mb-4 shadow-[0_0_15px_rgba(229,169,61,0.2)]">
+            <Shield className="text-[#E5A93D]" size={32} />
           </div>
           <h1 className="text-3xl font-bold text-white">
-            Hilal<span className="text-amber-500">Admin</span>
+            Hilal<span className="text-[#E5A93D]">Admin</span>
           </h1>
-          <p className="text-slate-400 mt-2 text-sm">
-            Content Management System
+          <p className="text-slate-400 mt-2 text-sm uppercase tracking-[0.2em] font-medium">
+            System Authentication
           </p>
         </div>
 
         {/* Card */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+        <div className="bg-white/[0.02] border border-white/5 rounded-3xl p-8 backdrop-blur-xl shadow-2xl relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#E5A93D] to-transparent opacity-50" />
           <h2 className="text-xl font-semibold text-white mb-6">
             Sign in to Admin
           </h2>
@@ -80,7 +81,7 @@ export default function AdminLogin() {
                 name="username"
                 required
                 autoFocus
-                className="w-full bg-slate-800 border border-slate-700 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition placeholder:text-slate-500"
+                className="w-full bg-black/50 border border-white/10 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-[#E5A93D] focus:ring-1 focus:ring-[#E5A93D] transition placeholder:text-neutral-600"
                 placeholder="admin"
               />
             </div>
@@ -93,14 +94,14 @@ export default function AdminLogin() {
                 type="password"
                 name="password"
                 required
-                className="w-full bg-slate-800 border border-slate-700 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition placeholder:text-slate-500"
+                className="w-full bg-black/50 border border-white/10 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-[#E5A93D] focus:ring-1 focus:ring-[#E5A93D] transition placeholder:text-neutral-600"
                 placeholder="••••••••"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-2.5 rounded-lg transition flex items-center justify-center gap-2 mt-2"
+              className="w-full bg-[#E5A93D] hover:bg-white text-black font-bold py-3 rounded-2xl transition flex items-center justify-center gap-2 mt-4 uppercase tracking-[0.1em] text-sm"
             >
               <LogIn size={18} />
               Sign In
