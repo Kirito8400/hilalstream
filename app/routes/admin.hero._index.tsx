@@ -85,35 +85,35 @@ export default function AdminHeroSlides() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-6 border-b border-white/5">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-            <Image className="text-pink-500" />
-            Hero Slides
+          <h1 className="text-3xl font-serif font-light text-white tracking-tight flex items-center gap-3">
+            <Image className="text-[#E5A93D]" size={28} strokeWidth={1.5} />
+            Hero <span className="text-[#E5A93D]">Slides</span>
           </h1>
-          <p className="text-slate-400 mt-1">
+          <p className="text-[10px] text-neutral-500 uppercase tracking-[0.2em] mt-2 font-bold">
             Manage the cinematic slideshow on the homepage
           </p>
         </div>
         <Link
           to="new"
-          className="flex items-center gap-2 bg-pink-500 hover:bg-pink-400 text-black font-semibold px-4 py-2 rounded-lg text-sm transition"
+          className="group flex items-center justify-center sm:justify-start gap-2 bg-[#E5A93D] text-black font-bold px-6 py-3 hover:bg-white transition-colors duration-300 rounded-full w-full sm:w-auto"
         >
-          <PlusCircle size={16} />
-          New Slide
+          <PlusCircle size={18} />
+          <span className="uppercase tracking-[0.1em] text-xs">New Slide</span>
         </Link>
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden relative">
+      <div className="bg-[#020617] border border-white/5 rounded-2xl overflow-hidden relative">
         {isUpdating && (
-          <div className="absolute inset-0 bg-slate-900/50 z-10 flex items-center justify-center backdrop-blur-sm">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-500"></div>
+          <div className="absolute inset-0 bg-[#020617]/50 z-10 flex items-center justify-center backdrop-blur-sm">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#E5A93D]"></div>
           </div>
         )}
 
-        <div className="divide-y divide-slate-800">
+        <div className="divide-y divide-white/5">
           {localSlides.length === 0 ? (
-            <div className="p-8 text-center text-slate-500">
+            <div className="p-20 text-center text-neutral-500 uppercase tracking-[0.2em] text-[10px] font-bold">
               No hero slides currently scheduled.
             </div>
           ) : (
@@ -129,7 +129,7 @@ export default function AdminHeroSlides() {
               return (
                 <div
                   key={slide.id}
-                  className={`p-4 flex flex-col sm:flex-row items-center gap-4 hover:bg-slate-800/50 transition ${
+                  className={`p-6 flex flex-col sm:flex-row items-center gap-6 hover:bg-white/5 transition group ${
                     !slide.published && "opacity-60 grayscale"
                   }`}
                 >
@@ -137,24 +137,24 @@ export default function AdminHeroSlides() {
                     <button
                       onClick={() => moveUp(index)}
                       disabled={index === 0}
-                      className="p-1 hover:bg-slate-700 rounded text-slate-400 disabled:opacity-20"
+                      className="p-1 hover:bg-white/10 rounded text-neutral-500 hover:text-white disabled:opacity-20 transition"
                     >
                       ▲
                     </button>
                     <GripVertical
                       size={16}
-                      className="text-slate-600 cursor-grab"
+                      className="text-neutral-500 cursor-grab"
                     />
                     <button
                       onClick={() => moveDown(index)}
                       disabled={index === localSlides.length - 1}
-                      className="p-1 hover:bg-slate-700 rounded text-slate-400 disabled:opacity-20"
+                      className="p-1 hover:bg-white/10 rounded text-neutral-500 hover:text-white disabled:opacity-20 transition"
                     >
                       ▼
                     </button>
                   </div>
 
-                  <div className="w-48 h-28 bg-slate-800 rounded-lg overflow-hidden flex-shrink-0 flex shadow-sm border border-slate-700">
+                  <div className="w-48 h-28 bg-[#111] rounded-lg overflow-hidden flex-shrink-0 flex border border-white/10 group-hover:border-[#E5A93D]/30 transition-colors">
                     {displayImage ? (
                       <img
                         src={displayImage}
@@ -162,52 +162,52 @@ export default function AdminHeroSlides() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <Image size={24} className="m-auto text-slate-600" />
+                      <Image size={24} className="m-auto text-neutral-600" />
                     )}
                   </div>
 
                   <div className="flex-1 min-w-0 flex flex-col justify-center text-center sm:text-left">
-                    <div className="flex items-center gap-2 justify-center sm:justify-start">
-                      <h3 className="text-lg font-bold text-white truncate">
+                    <div className="flex items-center gap-3 justify-center sm:justify-start">
+                      <h3 className="text-lg font-serif font-light text-white truncate group-hover:text-[#E5A93D] transition-colors">
                         {displayTitle}
                       </h3>
                       {!slide.published && (
-                        <span className="bg-slate-800 text-slate-400 text-xs px-2 py-0.5 rounded font-medium">
+                        <span className="bg-neutral-800 text-neutral-400 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded">
                           Draft
                         </span>
                       )}
                     </div>
 
-                    <div className="text-xs text-slate-500 mt-1 flex gap-2 justify-center sm:justify-start">
+                    <div className="text-[10px] uppercase font-bold tracking-wider mt-2 flex gap-2 justify-center sm:justify-start">
                       {slide.seriesId && (
-                        <span className="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded">
+                        <span className="border border-white/20 text-neutral-500 px-2 py-1">
                           Series Link
                         </span>
                       )}
                       {slide.movieId && (
-                        <span className="bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded">
+                        <span className="border border-white/20 text-neutral-500 px-2 py-1">
                           Movie Link
                         </span>
                       )}
                       {(slide.title || slide.description || slide.imageUrl) && (
-                        <span className="bg-purple-500/10 text-purple-400 px-2 py-0.5 rounded">
+                        <span className="border border-[#E5A93D]/30 text-[#E5A93D] px-2 py-1">
                           Overrides Active
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="flex gap-2 w-full justify-center sm:w-auto mt-4 sm:mt-0">
+                  <div className="flex gap-2 w-full justify-center sm:w-auto mt-4 sm:mt-0 opacity-0 group-hover:opacity-100 transition-opacity translate-x-4 group-hover:translate-x-0 duration-300">
                     <Link
                       to={`${slide.id}/edit`}
-                      className="p-2 text-slate-400 hover:text-white hover:bg-slate-700 rounded transition"
+                      className="p-2 text-neutral-400 hover:text-[#E5A93D] hover:bg-white/5 rounded-full transition-colors"
                       title="Edit Slide"
                     >
                       <Edit size={18} />
                     </Link>
                     <Link
                       to={`${slide.id}/delete`}
-                      className="p-2 text-red-500 hover:text-white hover:bg-red-500 rounded transition"
+                      className="p-2 text-neutral-500 hover:text-red-500 hover:bg-red-500/10 rounded-full transition-colors"
                       title="Remove Slide"
                     >
                       <Trash2 size={18} />
